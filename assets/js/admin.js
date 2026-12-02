@@ -225,7 +225,14 @@
     if (!ligne || !e.target.dataset.champ) return;
     const c = data.categories[ligne.dataset.index];
     c.nom = c.nom.trim();
-    if (!c.nom) { toast("Le nom de la catégorie est obligatoire", true); recharger(); return; }
+    if (!c.nom) {
+      // Revenir au nom affiché au départ, sans toucher au reste des modifications.
+      c.nom = e.target.defaultValue;
+      e.target.value = c.nom;
+      toast("Le nom de la catégorie est obligatoire", true);
+      if (!enLigne) sauverBrouillon();
+      return;
+    }
     enregistrer(() => ecriture.modifierCategorie(c.id, { nom: c.nom, icone: c.icone }), "Catégorie enregistrée");
     afficherCategories();
     afficherProduits();
@@ -391,15 +398,39 @@
   el.dialog.querySelector("[data-fermer]").addEventListener("click", () => el.dialog.close());
   el.formProduit.elements.image.addEventListener("input", (e) => apercuPhoto(e.target.value.trim()));
 
+  // Réduit la photo (1200 px maximum, JPEG) : une photo de téléphone de plusieurs Mo
+  // passe à environ 150-300 Ko, pour un catalogue rapide en données mobiles.
+  const COTE_MAX_PHOTO = 1200;
+  async function compresserPhoto(fichier) {
+    try {
+      const image = await createImageBitmap(fichier, { imageOrientation: "from-image" });
+      const echelle = Math.min(1, COTE_MAX_PHOTO / Math.max(image.width, image.height));
+      const toile = document.createElement("canvas");
+      toile.width = Math.round(image.width * echelle);
+      toile.height = Math.round(image.height * echelle);
+      const ctx = toile.getContext("2d");
+      ctx.fillStyle = "#fff"; // fond blanc pour les PNG transparents
+      ctx.fillRect(0, 0, toile.width, toile.height);
+      ctx.drawImage(image, 0, 0, toile.width, toile.height);
+      image.close();
+      const blob = await new Promise((ok) => toile.toBlob(ok, "image/jpeg", 0.82));
+      if (!blob || blob.size >= fichier.size) return fichier;
+      return new File([blob], "photo.jpg", { type: "image/jpeg" });
+    } catch {
+      return fichier; // navigateur ancien ou format non lisible : envoi tel quel
+    }
+  }
+
   // Envoi de photo (mode en ligne) : la photo est stockée dans Supabase, son adresse est remplie automatiquement.
   el.photoFichier.addEventListener("change", async () => {
-    const fichier = el.photoFichier.files[0];
-    if (!fichier) return;
-    if (fichier.size > 5 * 1024 * 1024) { el.erreurProduit.textContent = "Photo trop lourde (5 Mo maximum)."; return; }
+    const original = el.photoFichier.files[0];
+    if (!original) return;
     el.btnEnregistrer.disabled = true;
     el.erreurProduit.textContent = "";
     el.photoApercu.textContent = "⏳";
     try {
+      const fichier = await compresserPhoto(original);
+      if (fichier.size > 5 * 1024 * 1024) throw new Error("photo trop lourde (5 Mo maximum)");
       const nom = slug(el.formProduit.elements.nom.value) || "article";
       const url = await ecriture.photo(fichier, nom);
       el.formProduit.elements.image.value = url;
@@ -572,7 +603,8 @@
       indicateur(0);
       afficherEcran("admin");
     } catch (err) {
-      afficherMessage("⚠️ Connexion à la base impossible : " + err.message + ". Vérifiez votre connexion internet puis rechargez la page.");
+      afficherMessage("⚠️ Connexion à la base impossible : " + err.message + ". Vérifiez votre connexion internet puis rechargez la page. " +
+        "Si le problème persiste, ouvrez supabase.com : le projet est peut-être en pause (il suffit alors de cliquer sur « Restore »).");
     }
   }
 

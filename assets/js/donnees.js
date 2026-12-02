@@ -67,15 +67,36 @@
 
   /* ---------- Lecture ---------- */
 
+  // Lecture publique par l'API REST, sans la bibliothèque Supabase : la vitrine reste légère
+  // sur mobile, et un délai maximal évite d'attendre longtemps si la base ne répond pas.
+  const DELAI_LECTURE = 8000;
+  async function lireTable(table, requete) {
+    const controle = new AbortController();
+    const minuterie = setTimeout(() => controle.abort(), DELAI_LECTURE);
+    try {
+      const reponse = await fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/" + table + "?" + requete, {
+        headers: { apikey: cfg.supabaseAnonKey, Accept: "application/json" },
+        cache: "no-store",
+        signal: controle.signal,
+      });
+      if (!reponse.ok) throw new Error("Base de données : erreur " + reponse.status);
+      return await reponse.json();
+    } catch (err) {
+      throw err.name === "AbortError" ? new Error("La base de données ne répond pas") : err;
+    } finally {
+      clearTimeout(minuterie);
+    }
+  }
+
   async function charger() {
     if (!enLigne) return structuredClone(window.CATALOGUE);
 
-    const sb = await client();
-    const [boutique, categories, produits] = await Promise.all([
-      sb.from("boutique").select("*").eq("id", 1).single().then(verifier),
-      sb.from("categories").select("*").order("ordre").order("nom").then(verifier),
-      sb.from("produits").select("*").order("ordre").order("nom").then(verifier),
+    const [[boutique], categories, produits] = await Promise.all([
+      lireTable("boutique", "select=*&id=eq.1"),
+      lireTable("categories", "select=*&order=ordre.asc,nom.asc"),
+      lireTable("produits", "select=*&order=ordre.asc,nom.asc"),
     ]);
+    if (!boutique) throw new Error("Base de données incomplète (table boutique vide)");
 
     const dates = [boutique, ...categories, ...produits].map((x) => x.updated_at).filter(Boolean).sort();
     return {

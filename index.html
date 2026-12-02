@@ -57,6 +57,34 @@
     </div>
   </footer>
 
+  <!-- Barre du panier (visible dès qu'un article est ajouté) -->
+  <div class="barre-panier" id="barre-panier" hidden>
+    <div class="conteneur barre-panier__contenu">
+      <span class="barre-panier__resume" id="panier-resume"></span>
+      <button type="button" class="bouton bouton--whatsapp" id="btn-voir-panier">Voir ma commande</button>
+    </div>
+  </div>
+
+  <!-- Détail de la commande -->
+  <dialog class="panier" id="dialog-panier" aria-labelledby="panier-titre">
+    <form method="dialog" class="panier__contenu" id="form-panier">
+      <div class="panier__entete">
+        <h2 id="panier-titre">🛒 Ma commande</h2>
+        <button type="submit" class="bouton bouton--icone" value="fermer" aria-label="Fermer">✕</button>
+      </div>
+      <ul class="panier__lignes" id="panier-lignes"></ul>
+      <p class="panier__total">Total estimé : <strong id="panier-total"></strong></p>
+      <p class="panier__note">Le prix de gros s'applique automatiquement dès la quantité minimale. Prix à confirmer par la boutique.</p>
+      <label class="panier__champ">Votre nom et votre quartier <small>(facultatif)</small>
+        <input name="client" id="panier-client" autocomplete="name" placeholder="ex. Koffi, Akpakpa">
+      </label>
+      <div class="panier__actions">
+        <button type="button" class="bouton bouton--secondaire-clair" id="btn-vider-panier">Vider</button>
+        <a class="bouton bouton--whatsapp bouton--plein" id="btn-envoyer-panier" href="#" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="assets/js/config.js"></script>

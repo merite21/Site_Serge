@@ -4,7 +4,7 @@
 
   const { formatPrix, echapper, normaliser, formatDate, pluriel } = window.Commun;
   // Remplis au démarrage par Donnees.charger() (fichier ou base de données).
-  let boutique, categories, produits, categorieParId;
+  let boutique, categories, produits, categorieParId, produitParId;
 
   const el = {
     nom: document.getElementById("boutique-nom"),
@@ -18,6 +18,13 @@
     piedContact: document.getElementById("pied-contact"),
     piedMaj: document.getElementById("pied-maj"),
     toast: document.getElementById("toast"),
+    barrePanier: document.getElementById("barre-panier"),
+    panierResume: document.getElementById("panier-resume"),
+    dialogPanier: document.getElementById("dialog-panier"),
+    panierLignes: document.getElementById("panier-lignes"),
+    panierTotal: document.getElementById("panier-total"),
+    panierClient: document.getElementById("panier-client"),
+    envoyerPanier: document.getElementById("btn-envoyer-panier"),
   };
 
   const params = new URLSearchParams(location.search);
@@ -33,12 +40,6 @@
 
   function lienProduit(p) {
     return location.origin + location.pathname + "?cat=" + encodeURIComponent(p.categorie) + "#" + encodeURIComponent(p.id);
-  }
-
-  function messageCommande(p) {
-    return "Bonjour, je suis intéressé(e) par : " + p.nom +
-      " (" + formatPrix(p.prixDetail, boutique.devise) + " / " + p.unite + ").\n" +
-      "Quantité souhaitée : \n" + lienProduit(p);
   }
 
   /* ---------- En-tête et pied de page ---------- */
@@ -126,10 +127,7 @@
             '<span class="prix__montant">' + formatPrix(p.prixDetail, devise) + "<small> / " + unite + "</small></span></div>" +
             gros +
           "</div>" +
-          '<div class="carte__actions">' +
-            '<a class="bouton bouton--whatsapp bouton--plein" href="' + echapper(lienWhatsApp(messageCommande(p))) + '" target="_blank" rel="noopener">Commander</a>' +
-            '<button type="button" class="bouton bouton--icone" data-partager="' + echapper(p.id) + '" title="Copier le lien de cet article" aria-label="Partager ' + echapper(p.nom) + '">🔗</button>' +
-          "</div>" +
+          '<div class="carte__actions" data-actions="' + echapper(p.id) + '">' + actionsCarte(p) + "</div>" +
         "</div>" +
       "</article>"
     );
@@ -164,6 +162,159 @@
       })
       .join("");
   }
+
+  /* ---------- Panier (commande groupée sur WhatsApp) ---------- */
+
+  const CLE_PANIER = "panier-v1";
+  let panier = {}; // { idArticle: quantité }
+
+  const aPrixGros = (p) => p.prixGros !== null && p.prixGros !== undefined && p.prixGros !== "";
+  const grosApplique = (p, q) => aPrixGros(p) && q >= (Number(p.qteMinGros) || 1);
+  const prixUnitaire = (p, q) => (grosApplique(p, q) ? Number(p.prixGros) : Number(p.prixDetail));
+
+  function chargerPanier() {
+    try {
+      const brut = JSON.parse(localStorage.getItem(CLE_PANIER) || "{}");
+      // On ne garde que les articles encore au catalogue et disponibles.
+      for (const [id, q] of Object.entries(brut)) {
+        const p = produitParId[id];
+        if (p && p.disponible !== false && Number(q) > 0) panier[id] = Math.floor(Number(q));
+      }
+    } catch { panier = {}; }
+  }
+
+  function sauverPanier() {
+    try { localStorage.setItem(CLE_PANIER, JSON.stringify(panier)); } catch { /* navigation privée */ }
+  }
+
+  const lignesPanier = () => Object.entries(panier).map(([id, q]) => ({ p: produitParId[id], q })).filter((l) => l.p);
+  const totalPanier = () => lignesPanier().reduce((t, { p, q }) => t + prixUnitaire(p, q) * q, 0);
+
+  function actionsCarte(p) {
+    const partager = '<button type="button" class="bouton bouton--icone" data-partager="' + echapper(p.id) + '" title="Copier le lien de cet article" aria-label="Partager ' + echapper(p.nom) + '">🔗</button>';
+    if (p.disponible === false) {
+      return '<a class="bouton bouton--secondaire-clair bouton--plein" href="' + echapper(lienWhatsApp("Bonjour, quand aurez-vous à nouveau : " + p.nom + " ?\n" + lienProduit(p))) + '" target="_blank" rel="noopener">Me prévenir</a>' + partager;
+    }
+    const q = panier[p.id];
+    const commander = q
+      ? '<div class="quantite" role="group" aria-label="Quantité de ' + echapper(p.nom) + '">' +
+          '<button type="button" class="quantite__btn" data-qte="-1" data-id="' + echapper(p.id) + '" aria-label="Retirer un">−</button>' +
+          '<input class="quantite__valeur" type="number" min="0" step="1" inputmode="numeric" value="' + q + '" data-qte-saisie="' + echapper(p.id) + '" aria-label="Quantité">' +
+          '<button type="button" class="quantite__btn" data-qte="1" data-id="' + echapper(p.id) + '" aria-label="Ajouter un">+</button>' +
+        "</div>"
+      : '<button type="button" class="bouton bouton--whatsapp bouton--plein" data-ajouter="' + echapper(p.id) + '">🛒 Ajouter</button>';
+    return commander + partager;
+  }
+
+  function majCarte(id) {
+    const zone = el.catalogue.querySelector('[data-actions="' + CSS.escape(id) + '"]');
+    if (zone) zone.innerHTML = actionsCarte(produitParId[id]);
+  }
+
+  function definirQuantite(id, quantite, depuisPanier) {
+    const q = Math.max(0, Math.floor(Number(quantite) || 0));
+    if (q) panier[id] = q; else delete panier[id];
+    sauverPanier();
+    majCarte(id);
+    afficherBarrePanier();
+    if (depuisPanier || el.dialogPanier.open) afficherPanier();
+  }
+
+  function afficherBarrePanier() {
+    const lignes = lignesPanier();
+    const nb = lignes.length;
+    el.barrePanier.hidden = !nb;
+    document.body.classList.toggle("avec-panier", nb > 0);
+    if (nb) el.panierResume.innerHTML = "🛒 <strong>" + nb + " article" + (nb > 1 ? "s" : "") + "</strong> · " + formatPrix(totalPanier(), boutique.devise);
+  }
+
+  function afficherPanier() {
+    const lignes = lignesPanier();
+    const devise = boutique.devise;
+    if (!lignes.length) {
+      el.panierLignes.innerHTML = '<li class="panier__vide">Votre commande est vide.</li>';
+    } else {
+      el.panierLignes.innerHTML = lignes.map(({ p, q }) => {
+        const unite = p.unite || "unité";
+        let note;
+        if (grosApplique(p, q)) note = '<span class="panier__gros">✔ Prix de gros appliqué</span>';
+        else if (aPrixGros(p) && p.qteMinGros) {
+          const manque = Number(p.qteMinGros) - q;
+          note = "Encore " + manque + " " + echapper(pluriel(unite, manque)) + " pour le prix de gros (" + formatPrix(p.prixGros, devise) + ")";
+        } else note = "";
+        return '<li class="panier__ligne">' +
+          '<div class="panier__article"><strong>' + echapper(p.nom) + "</strong>" +
+            '<span class="panier__detail">' + formatPrix(prixUnitaire(p, q), devise) + " / " + echapper(unite) + (note ? "<br>" + note : "") + "</span></div>" +
+          '<div class="quantite">' +
+            '<button type="button" class="quantite__btn" data-qte="-1" data-id="' + echapper(p.id) + '" aria-label="Retirer un">−</button>' +
+            '<input class="quantite__valeur" type="number" min="0" step="1" inputmode="numeric" value="' + q + '" data-qte-saisie="' + echapper(p.id) + '" aria-label="Quantité de ' + echapper(p.nom) + '">' +
+            '<button type="button" class="quantite__btn" data-qte="1" data-id="' + echapper(p.id) + '" aria-label="Ajouter un">+</button>' +
+          "</div>" +
+          '<span class="panier__sous-total">' + formatPrix(prixUnitaire(p, q) * q, devise) + "</span>" +
+        "</li>";
+      }).join("");
+    }
+    el.panierTotal.textContent = formatPrix(totalPanier(), devise);
+    el.envoyerPanier.classList.toggle("bouton--desactive", !lignes.length);
+    majLienEnvoi();
+  }
+
+  function messagePanier() {
+    const devise = boutique.devise;
+    const lignes = lignesPanier().map(({ p, q }) => {
+      const pu = prixUnitaire(p, q);
+      return "• " + p.nom + " : " + q + " " + pluriel(p.unite || "unité", q) + " × " + formatPrix(pu, devise) +
+        (grosApplique(p, q) ? " (gros)" : "") + " = " + formatPrix(pu * q, devise);
+    });
+    const client = el.panierClient.value.trim();
+    return ["Bonjour, je souhaite commander :", ...lignes, "", "Total estimé : " + formatPrix(totalPanier(), devise)]
+      .concat(client ? ["Client : " + client] : [])
+      .concat(["", "Merci de me confirmer la disponibilité et le prix."])
+      .join("\n");
+  }
+
+  function majLienEnvoi() {
+    el.envoyerPanier.href = lignesPanier().length ? lienWhatsApp(messagePanier()) : "#";
+  }
+
+  function gererQuantite(e, depuisPanier) {
+    const ajouter = e.target.closest("[data-ajouter]");
+    if (ajouter) { definirQuantite(ajouter.dataset.ajouter, 1, depuisPanier); toast("Ajouté à votre commande ✔"); return true; }
+    const btn = e.target.closest("[data-qte]");
+    if (btn) { definirQuantite(btn.dataset.id, (panier[btn.dataset.id] || 0) + Number(btn.dataset.qte), depuisPanier); return true; }
+    return false;
+  }
+
+  function gererSaisie(e, depuisPanier) {
+    const champ = e.target.closest("[data-qte-saisie]");
+    if (champ) definirQuantite(champ.dataset.qteSaisie, champ.value, depuisPanier);
+  }
+
+  document.getElementById("btn-voir-panier").addEventListener("click", () => {
+    afficherPanier();
+    el.dialogPanier.showModal();
+  });
+
+  el.panierLignes.addEventListener("click", (e) => gererQuantite(e, true));
+  el.panierLignes.addEventListener("change", (e) => gererSaisie(e, true));
+  el.panierClient.addEventListener("input", majLienEnvoi);
+
+  // Clic sur le fond sombre : fermer.
+  el.dialogPanier.addEventListener("click", (e) => { if (e.target === el.dialogPanier) el.dialogPanier.close(); });
+
+  el.envoyerPanier.addEventListener("click", (e) => {
+    if (!lignesPanier().length) e.preventDefault();
+  });
+
+  document.getElementById("btn-vider-panier").addEventListener("click", () => {
+    if (!lignesPanier().length || !confirm("Vider votre commande ?")) return;
+    const ids = Object.keys(panier);
+    panier = {};
+    sauverPanier();
+    ids.forEach(majCarte);
+    afficherBarrePanier();
+    el.dialogPanier.close();
+  });
 
   /* ---------- URL (liens à partager) ---------- */
 
@@ -225,10 +376,13 @@
     }, 150);
   });
 
+  el.catalogue.addEventListener("change", (e) => gererSaisie(e, false));
+
   el.catalogue.addEventListener("click", (e) => {
+    if (gererQuantite(e, false)) return;
     const bouton = e.target.closest("[data-partager]");
     if (!bouton) return;
-    const p = produits.find((x) => x.id === bouton.dataset.partager);
+    const p = produitParId[bouton.dataset.partager];
     if (p) partager(p);
   });
 
@@ -245,11 +399,14 @@
     }
     ({ boutique, categories, produits } = data);
     categorieParId = Object.fromEntries(categories.map((c) => [c.id, c]));
+    produitParId = Object.fromEntries(produits.map((p) => [p.id, p]));
+    chargerPanier();
     if (categorieParId[params.get("cat")]) etat.categorie = params.get("cat");
 
     afficherBoutique();
     el.recherche.value = etat.recherche;
     rafraichir();
+    afficherBarrePanier();
 
     // Lien direct vers un article (#id) : le mettre en évidence.
     if (ancreInitiale) {

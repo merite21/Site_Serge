@@ -1,8 +1,13 @@
 # Catalogue en ligne : vente en gros et en détail
 
 Site vitrine à partager aux clients (par WhatsApp, SMS ou réseaux sociaux). Le client voit tous les
-articles, classés par catégorie, avec le **prix de détail** et le **prix de gros** de chacun. Il peut
-commander un article directement sur WhatsApp.
+articles, classés par catégorie, avec le **prix de détail** et le **prix de gros** de chacun.
+
+**Commande** : le client ajoute des articles à sa commande et choisit les quantités. Le **prix de gros
+s'applique automatiquement** dès la quantité minimale (sinon le site indique combien il en manque).
+Il envoie ensuite toute sa commande, avec le total, en **un seul message WhatsApp** à la boutique.
+La commande reste gardée sur son téléphone s'il ferme la page. Pour un article en rupture,
+le bouton « Me prévenir » envoie une demande sur WhatsApp.
 
 ## Contenu
 
@@ -22,7 +27,7 @@ Le site fonctionne de deux façons :
 |---|---|---|
 | Où sont les articles | `data/catalogue.js` | Supabase (base de données gratuite) |
 | Tableau de bord | Sans mot de passe ; il faut télécharger le fichier puis le déposer sur GitHub | **Avec connexion** ; chaque modification est **en ligne immédiatement** |
-| Photos | Déposées dans `images/` | **Envoyées depuis le téléphone** |
+| Photos | Déposées dans `images/` | **Envoyées depuis le téléphone** (réduites automatiquement à ~200 Ko) |
 | Mise en place | Aucune | Environ 10 minutes (voir plus bas) |
 
 Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/config.js`.
@@ -46,9 +51,16 @@ Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/co
 
 ## Tableau de bord en ligne (mode base de données)
 
-> ✅ **Déjà en place pour ce site** : projet Supabase `site-serge` (organisation « Ets Serge », région Paris),
-> base installée, 23 articles chargés, `assets/js/config.js` rempli. Il ne reste que les étapes 3 et 4
-> (créer le compte du propriétaire et lui donner les droits administrateur).
+> ⚠️ **État au 2 décembre 2026** : `assets/js/config.js` pointe vers le projet Supabase `site-serge`
+> (`nqrnjrpfxxhfwpraxpmu`), mais cette adresse **ne répond plus** (projet en pause ou supprimé).
+> En attendant, la vitrine affiche automatiquement `data/catalogue.js` ; le tableau de bord, lui,
+> ne peut pas se connecter.
+> - **Projet en pause** (projets gratuits inactifs une semaine) : sur supabase.com, ouvrir le projet → *Restore*.
+>   Rien d'autre à changer.
+> - **Projet supprimé** : refaire les étapes 1 à 5 ci-dessous, puis remplacer l'adresse et la clé dans
+>   `assets/js/config.js`.
+>
+> Dans les deux cas, faire ensuite les étapes 3 et 4 si ce n'est pas déjà fait (compte du propriétaire).
 
 Mise en place, une seule fois (pour un nouveau projet) :
 
@@ -69,7 +81,8 @@ Sécurité : tout le monde peut **lire** le catalogue, mais seuls les comptes li
 **modifier**. Ces règles sont appliquées par la base elle-même (RLS), pas seulement par la page. La clé
 *anon* peut donc être publique sans risque. Ne jamais mettre la clé *service_role* dans le site.
 
-Si la base est injoignable, la vitrine affiche la copie de `data/catalogue.js` au lieu d'une page vide.
+Si la base est injoignable (ou ne répond pas en 8 secondes), la vitrine affiche la copie de
+`data/catalogue.js` au lieu d'une page vide. Pensez donc à garder cette copie à peu près à jour.
 Pour régénérer `seed.sql` à partir de `data/catalogue.js` : `node outils/generer-seed.js`.
 
 ## Mettre à jour les articles et les prix (mode fichier)
@@ -106,6 +119,8 @@ Un nom de domaine personnalisé (ex. `ets-serge.com`) peut ensuite être branch�
 > ⚠️ En mode fichier, `admin.html` ne publie rien toute seule : elle produit seulement un fichier. Seule une
 > personne qui a accès au dépôt GitHub peut modifier le site en ligne. En mode base de données,
 > un mot de passe administrateur est exigé.
+
+`robots.txt` empêche les moteurs de recherche d'indexer `admin.html`.
 
 ## À personnaliser avant la mise en ligne
 
