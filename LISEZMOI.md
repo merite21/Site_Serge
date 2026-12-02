@@ -51,16 +51,13 @@ Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/co
 
 ## Tableau de bord en ligne (mode base de données)
 
-> ⚠️ **État au 2 décembre 2026** : `assets/js/config.js` pointe vers le projet Supabase `site-serge`
-> (`nqrnjrpfxxhfwpraxpmu`), mais cette adresse **ne répond plus** (projet en pause ou supprimé).
-> En attendant, la vitrine affiche automatiquement `data/catalogue.js` ; le tableau de bord, lui,
-> ne peut pas se connecter.
-> - **Projet en pause** (projets gratuits inactifs une semaine) : sur supabase.com, ouvrir le projet → *Restore*.
->   Rien d'autre à changer.
-> - **Projet supprimé** : refaire les étapes 1 à 5 ci-dessous, puis remplacer l'adresse et la clé dans
->   `assets/js/config.js`.
+> ✅ **En place depuis le 2 décembre 2026** : projet Supabase `site-serge` (`sdsayxjktmnkqfiueneo`,
+> région Paris, formule gratuite). Base installée, 23 articles chargés, inscriptions libres désactivées,
+> `assets/js/config.js` rempli. Il reste seulement l'étape 4 : créer le compte du propriétaire.
 >
-> Dans les deux cas, faire ensuite les étapes 3 et 4 si ce n'est pas déjà fait (compte du propriétaire).
+> Un projet gratuit **se met en pause après 7 jours sans visite**. La vitrine continue alors d'afficher
+> `data/catalogue.js`, mais le tableau de bord ne se connecte plus : il suffit d'ouvrir le projet sur
+> supabase.com et de cliquer sur *Restore*.
 
 Mise en place, une seule fois (pour un nouveau projet) :
 
