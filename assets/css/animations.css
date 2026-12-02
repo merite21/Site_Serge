@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Animations de la vitrine.
+   Toutes désactivées si l'appareil demande moins d'animations (réglage d'accessibilité).
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- En-tête : dégradé vivant et reflet qui passe ---------- */
+  .entete {
+    position: relative; overflow: hidden;
+    background: linear-gradient(120deg, #6f533c, #9a7656, #7d5f45, #a07c5c);
+    background-size: 300% 300%;
+    animation: degrade 14s ease-in-out infinite;
+  }
+  .entete::after {
+    content: ""; position: absolute; inset: -50% auto -50% -30%; width: 30%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .18), transparent);
+    transform: skewX(-20deg);
+    animation: reflet 7s ease-in-out 1.2s infinite;
+    pointer-events: none;
+  }
+  .entete__contenu { position: relative; z-index: 1; }
+  .entete__nom, .entete__slogan, .entete__actions > * {
+    animation: monter .8s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+  .entete__slogan { animation-delay: .12s; }
+  .entete__actions > :nth-child(1) { animation-delay: .24s; }
+  .entete__actions > :nth-child(2) { animation-delay: .32s; }
+  .bouton--whatsapp.entete-pulse { animation: monter .8s cubic-bezier(.2, .8, .2, 1) .24s backwards, pulsation 2.6s ease-out 1.6s infinite; }
+
+  /* ---------- Puces de catégorie ---------- */
+  .puce { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background .2s, border-color .2s, color .2s; }
+  .puce:hover { transform: translateY(-2px); }
+  .puce:active { transform: scale(.93); }
+  .puce--active { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+
+  /* ---------- Apparition des articles au défilement ---------- */
+  .js-anim .grille .carte:not(.visible) { opacity: 0; transform: translateY(28px) scale(.96); }
+  .js-anim .grille .carte.visible {
+    /* « backwards » : une fois finie, l'animation laisse la place à l'effet de survol */
+    animation: apparition .7s cubic-bezier(.2, .8, .2, 1) var(--delai, 0ms) backwards;
+  }
+  .js-anim .grille .carte.carte--cible.visible {
+    animation: apparition .7s cubic-bezier(.2, .8, .2, 1) backwards, cible 1.2s ease-in-out .7s 3;
+  }
+
+  .section__titre { position: relative; padding-bottom: 6px; }
+  .section__titre::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 56px;
+    border-radius: 3px; background: linear-gradient(90deg, var(--primaire), var(--accent));
+    transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1) .15s;
+  }
+  .js-anim .section.visible .section__titre::after, html:not(.js-anim) .section__titre::after { transform: scaleX(1); }
+
+  /* ---------- Cartes : survol, icône qui flotte, photo qui zoome ---------- */
+  .carte { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; will-change: transform; }
+  @media (hover: hover) {
+    .carte:hover { transform: translateY(-6px); box-shadow: 0 14px 34px rgb(111 83 60 / .18); }
+    .carte:hover .carte__icone { transform: scale(1.18) rotate(-8deg); }
+    .carte:hover .carte__visuel img { transform: scale(1.06); }
+  }
+  .carte__visuel { overflow: hidden; }
+  .carte__visuel img { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .carte__icone { display: inline-block; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+  .carte__icone > span { display: inline-block; animation: flotter 4s ease-in-out infinite; animation-delay: var(--delai-flotte, 0s); }
+  .carte--cible { animation: cible 1.2s ease-in-out 3; }
+
+  .badge--rupture { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) .4s both; }
+
+  /* ---------- Boutons ---------- */
+  .bouton { transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s; }
+  .bouton--whatsapp:hover { box-shadow: 0 6px 18px rgb(37 211 102 / .35); transform: translateY(-1px); }
+  .quantite { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .quantite__btn { transition: background .15s, transform .15s; }
+  .quantite__btn:active { transform: scale(.85); }
+  .quantite__valeur.change { animation: chiffre .3s ease-out; }
+
+  /* ---------- Panier ---------- */
+  .barre-panier:not([hidden]) { animation: glisser-haut .5s cubic-bezier(.2, 1.3, .4, 1); }
+  .barre-panier.rebond .barre-panier__resume { animation: rebond .5s cubic-bezier(.3, 1.8, .5, 1); }
+  .panier[open] { animation: dialogue .45s cubic-bezier(.2, 1.2, .4, 1); }
+  .panier[open]::backdrop { animation: fondu .3s ease-out; }
+  .panier__ligne { animation: monter .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .panier__ligne:nth-child(2) { animation-delay: .05s; }
+  .panier__ligne:nth-child(3) { animation-delay: .1s; }
+  .panier__ligne:nth-child(n+4) { animation-delay: .15s; }
+  .panier__gros { display: inline-block; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+
+  /* ---------- Squelette de chargement ---------- */
+  .squelette .carte { pointer-events: none; }
+  .squelette__bloc {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--primaire-clair) 25%, #f8f1e7 50%, var(--primaire-clair) 75%);
+    background-size: 200% 100%; animation: miroiter 1.3s linear infinite;
+  }
+
+  .toast { transition: opacity .3s, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+}
+
+/* Squelette visible même sans animation */
+.squelette { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 20px; }
+.squelette .carte__visuel { background: var(--primaire-clair); }
+.squelette__bloc { height: 14px; background: var(--primaire-clair); margin-bottom: 10px; }
+
+/* Élément qui vole vers le panier, et confettis */
+.volant {
+  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
+  font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .25));
+}
+.confetti { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; width: 9px; height: 14px; border-radius: 2px; }
+
+@keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes reflet { 0% { left: -30%; } 45%, 100% { left: 130%; } }
+@keyframes monter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(28px) scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes pulsation {
+  0% { box-shadow: 0 0 0 0 rgb(37 211 102 / .55); }
+  70%, 100% { box-shadow: 0 0 0 14px rgb(37 211 102 / 0); }
+}
+@keyframes cible { 0%, 100% { box-shadow: 0 0 0 3px var(--accent), var(--ombre); } 50% { box-shadow: 0 0 0 7px rgb(200 145 58 / .35), var(--ombre); } }
+@keyframes chiffre { 0% { transform: scale(1.35); color: var(--primaire); } 100% { transform: none; } }
+@keyframes glisser-haut { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes rebond { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes dialogue { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes miroiter { from { background-position: 200% 0; } to { background-position: -200% 0; } }

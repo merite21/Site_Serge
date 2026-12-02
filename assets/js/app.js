@@ -3,6 +3,7 @@
   "use strict";
 
   const { formatPrix, echapper, normaliser, formatDate, pluriel } = window.Commun;
+  const Anim = window.Animations || { reveler() {}, voler(a, b, c, f) { f?.(); }, confettis() {}, compter(el, v, f) { el.textContent = f(v); }, rebondir() {} };
   // Remplis au démarrage par Donnees.charger() (fichier ou base de données).
   let boutique, categories, produits, categorieParId, produitParId;
 
@@ -103,7 +104,7 @@
     const unite = echapper(p.unite || "unité");
     const visuel = p.image
       ? '<img src="' + echapper(p.image) + '" alt="' + echapper(p.nom) + '" loading="lazy">'
-      : '<span class="carte__icone" aria-hidden="true">' + echapper(cat.icone || "📦") + "</span>";
+      : '<span class="carte__icone" aria-hidden="true"><span>' + echapper(cat.icone || "📦") + "</span></span>";
 
     const aGros = p.prixGros !== null && p.prixGros !== undefined && p.prixGros !== "";
     const gros = aGros
@@ -161,6 +162,7 @@
         );
       })
       .join("");
+    Anim.reveler(el.catalogue);
   }
 
   /* ---------- Panier (commande groupée sur WhatsApp) ---------- */
@@ -212,12 +214,24 @@
   }
 
   function definirQuantite(id, quantite, depuisPanier) {
+    const p = produitParId[id];
+    const avant = panier[id] || 0;
     const q = Math.max(0, Math.floor(Number(quantite) || 0));
     if (q) panier[id] = q; else delete panier[id];
     sauverPanier();
     majCarte(id);
     afficherBarrePanier();
     if (depuisPanier || el.dialogPanier.open) afficherPanier();
+
+    // Effets : chiffre qui rebondit, et confettis quand le prix de gros vient de s'appliquer.
+    const zone = depuisPanier
+      ? el.panierLignes.querySelector('[data-qte-saisie="' + CSS.escape(id) + '"]')
+      : el.catalogue.querySelector('[data-qte-saisie="' + CSS.escape(id) + '"]');
+    Anim.rebondir(zone);
+    if (p && grosApplique(p, q) && !grosApplique(p, avant)) {
+      Anim.confettis(zone || el.barrePanier);
+      toast("🎉 Prix de gros appliqué : " + formatPrix(p.prixGros, boutique.devise) + " / " + (p.unite || "unité"));
+    }
   }
 
   function afficherBarrePanier() {
@@ -225,7 +239,12 @@
     const nb = lignes.length;
     el.barrePanier.hidden = !nb;
     document.body.classList.toggle("avec-panier", nb > 0);
-    if (nb) el.panierResume.innerHTML = "🛒 <strong>" + nb + " article" + (nb > 1 ? "s" : "") + "</strong> · " + formatPrix(totalPanier(), boutique.devise);
+    if (!nb) return;
+    if (!el.panierResume.querySelector(".panier-montant")) {
+      el.panierResume.innerHTML = '🛒 <strong class="panier-nb"></strong> · <span class="panier-montant"></span>';
+    }
+    el.panierResume.querySelector(".panier-nb").textContent = nb + " article" + (nb > 1 ? "s" : "");
+    Anim.compter(el.panierResume.querySelector(".panier-montant"), totalPanier(), (v) => formatPrix(v, boutique.devise));
   }
 
   function afficherPanier() {
@@ -279,7 +298,17 @@
 
   function gererQuantite(e, depuisPanier) {
     const ajouter = e.target.closest("[data-ajouter]");
-    if (ajouter) { definirQuantite(ajouter.dataset.ajouter, 1, depuisPanier); toast("Ajouté à votre commande ✔"); return true; }
+    if (ajouter) {
+      const id = ajouter.dataset.ajouter;
+      const p = produitParId[id];
+      const carte = ajouter.closest(".carte");
+      const depart = carte && (carte.querySelector(".carte__visuel img, .carte__icone") || carte);
+      const contenu = p.image || (categorieParId[p.categorie] || {}).icone || "📦";
+      definirQuantite(id, 1, depuisPanier);
+      Anim.voler(depart, contenu, el.panierResume);
+      toast("Ajouté à votre commande ✔");
+      return true;
+    }
     const btn = e.target.closest("[data-qte]");
     if (btn) { definirQuantite(btn.dataset.id, (panier[btn.dataset.id] || 0) + Number(btn.dataset.qte), depuisPanier); return true; }
     return false;

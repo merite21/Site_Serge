@@ -11,6 +11,7 @@
   <meta name="theme-color" content="#6f533c">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
   <header class="entete">
@@ -20,7 +21,7 @@
         <p class="entete__slogan" id="boutique-slogan"></p>
       </div>
       <div class="entete__actions">
-        <a class="bouton bouton--whatsapp" id="lien-whatsapp" href="#" target="_blank" rel="noopener">
+        <a class="bouton bouton--whatsapp entete-pulse" id="lien-whatsapp" href="#" target="_blank" rel="noopener">
           <span aria-hidden="true">💬</span> WhatsApp
         </a>
         <a class="bouton bouton--clair" id="lien-appel" href="#">
@@ -47,7 +48,7 @@
       <span><strong>Gros</strong> : prix à l'unité à partir de la quantité indiquée</span>
     </div>
     <p class="resultat" id="resultat" aria-live="polite"></p>
-    <div id="catalogue"><p class="chargement">Chargement du catalogue…</p></div>
+    <div id="catalogue"><div class="squelette" aria-label="Chargement du catalogue…"><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div></div></div>
   </main>
 
   <footer class="pied">
@@ -90,6 +91,7 @@
   <script src="assets/js/config.js"></script>
   <script src="data/catalogue.js"></script>
   <script src="assets/js/commun.js"></script>
+  <script src="assets/js/animations.js"></script>
   <script src="assets/js/donnees.js"></script>
   <script src="assets/js/app.js"></script>
 </body>

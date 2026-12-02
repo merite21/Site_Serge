@@ -131,3 +131,22 @@
   .ligne-categorie { flex-wrap: wrap; }
   .ligne-categorie__nb { order: 5; width: 100%; }
 }
+
+/* ---------- Animations (désactivées si l'appareil demande moins d'animations) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .stat { animation: admin-monter .6s cubic-bezier(.2, .8, .2, 1) backwards; transition: transform .25s, box-shadow .25s; }
+  .stat:nth-child(2) { animation-delay: .07s; }
+  .stat:nth-child(3) { animation-delay: .14s; }
+  .stat:nth-child(4) { animation-delay: .21s; }
+  .stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(111 83 60 / .15); }
+  .panneau:not([hidden]) { animation: admin-monter .45s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .connexion__carte { animation: admin-monter .6s cubic-bezier(.2, 1.2, .4, 1) backwards; }
+  .dialog[open] { animation: admin-dialogue .4s cubic-bezier(.2, 1.2, .4, 1); }
+  .dialog[open]::backdrop { animation: admin-fondu .3s ease-out; }
+  .table tbody tr { transition: background .2s; }
+  .table tbody tr:hover { background: var(--primaire-clair); }
+  .onglet { transition: color .2s, border-color .3s; }
+}
+@keyframes admin-monter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes admin-dialogue { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes admin-fondu { from { opacity: 0; } to { opacity: 1; } }
