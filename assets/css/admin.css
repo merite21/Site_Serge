@@ -16,13 +16,13 @@
 .etapes__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .bouton--principal { background: var(--primaire); color: #fff; }
-.bouton--principal:hover { background: #146c43; }
+.bouton--principal:hover { background: var(--primaire-fonce); }
 .bouton--secondaire { background: var(--surface); color: var(--texte); border-color: var(--bordure); }
 .bouton--secondaire:hover { border-color: var(--primaire); }
 
 .alerte {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-  background: #fff7e6; border: 1px solid #fcd34d; border-radius: 10px; padding: 10px 14px; font-size: .9rem;
+  background: var(--gros-fond); border: 1px solid #e0c48f; border-radius: 10px; padding: 10px 14px; font-size: .9rem;
 }
 
 .lien { background: none; border: 0; padding: 0; font: inherit; color: var(--primaire); text-decoration: underline; cursor: pointer; text-align: left; }
@@ -89,7 +89,7 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   border-radius: 10px; padding: 10px 14px; font-size: .9rem;
 }
-.bandeau--ok { background: var(--primaire-clair); border: 1px solid #a7d7bb; }
+.bandeau--ok { background: var(--primaire-clair); border: 1px solid #d9c4a8; }
 .indicateur { color: var(--texte-doux); font-size: .85rem; white-space: nowrap; }
 
 /* ---------- Statistiques ---------- */
