@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="600" height="400">
+<defs>
+<radialGradient id="fond" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fdf9f2"/><stop offset="1" stop-color="#eadcc6"/></radialGradient>
+<radialGradient id="ombre"><stop offset="0" stop-color="#5a4330" stop-opacity=".28"/><stop offset="1" stop-color="#5a4330" stop-opacity="0"/></radialGradient>
+<linearGradient id="clim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfefe"/><stop offset="1" stop-color="#e3e8ec"/></linearGradient>
+</defs>
+<rect width="300" height="200" fill="url(#fond)"/>
+<ellipse cx="150" cy="182" rx="70" ry="11" fill="url(#ombre)"/>
+
+<rect x="50" y="52" width="200" height="66" rx="16" fill="url(#clim)" stroke="#c3c9cf" stroke-width="1.5"/>
+<rect x="60" y="58" width="180" height="5" rx="2.5" fill="#fff" opacity=".9"/>
+<rect x="70" y="102" width="160" height="10" rx="4" fill="#5f6870"/>
+<line x1="72" y1="106" x2="228" y2="106" stroke="#8a939b"/>
+<circle cx="226" cy="76" r="3" fill="#29b6f6"/>
+<text x="206" y="80" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="700" fill="#29b6f6" text-anchor="middle">24°</text>
+<path d="M90 126 q8 10 0 20 q-8 10 0 20" fill="none" stroke="#81d4fa" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<path d="M150 126 q8 10 0 20 q-8 10 0 20" fill="none" stroke="#81d4fa" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<path d="M210 126 q8 10 0 20 q-8 10 0 20" fill="none" stroke="#81d4fa" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+
+</svg>

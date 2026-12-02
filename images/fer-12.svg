@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="600" height="400">
+<defs>
+<radialGradient id="fond" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fdf9f2"/><stop offset="1" stop-color="#eadcc6"/></radialGradient>
+<radialGradient id="ombre"><stop offset="0" stop-color="#5a4330" stop-opacity=".28"/><stop offset="1" stop-color="#5a4330" stop-opacity="0"/></radialGradient>
+
+</defs>
+<rect width="300" height="200" fill="url(#fond)"/>
+<ellipse cx="150" cy="176" rx="110" ry="11" fill="url(#ombre)"/>
+
+<line x1="34" y1="150.0" x2="266" y2="64.0" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="34" y1="150.0" x2="266" y2="64.0" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="34" y1="146.3" x2="266" y2="60.3" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="40" y1="151.5" x2="266" y2="69.5" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="40" y1="151.5" x2="266" y2="69.5" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="40" y1="147.8" x2="266" y2="65.8" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="34" y1="159.0" x2="266" y2="75.0" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="34" y1="159.0" x2="266" y2="75.0" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="34" y1="155.3" x2="266" y2="71.3" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="40" y1="160.5" x2="266" y2="77.5" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="40" y1="160.5" x2="266" y2="77.5" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="40" y1="156.8" x2="266" y2="73.8" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="34" y1="168.0" x2="266" y2="83.0" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="34" y1="168.0" x2="266" y2="83.0" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="34" y1="164.3" x2="266" y2="79.3" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="40" y1="169.5" x2="266" y2="88.5" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="40" y1="169.5" x2="266" y2="88.5" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="40" y1="165.8" x2="266" y2="84.8" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/><line x1="34" y1="177.0" x2="266" y2="91.0" stroke="#7a6556" stroke-width="11" stroke-linecap="round"/><line x1="34" y1="177.0" x2="266" y2="91.0" stroke="#4a3a30" stroke-width="11" stroke-dasharray="2 5" opacity=".6"/><line x1="34" y1="173.3" x2="266" y2="87.3" stroke="#b39d8c" stroke-width="1.5" opacity=".8"/>
+<rect x="104" y="96" width="12" height="62" rx="3" fill="#3d3d3d" transform="rotate(-21 110 127)"/>
+<rect x="184" y="68" width="12" height="62" rx="3" fill="#3d3d3d" transform="rotate(-21 190 99)"/>
+<g transform="rotate(-8 222 150)"><rect x="196" y="134" width="56" height="30" rx="4" fill="#ffd54f" stroke="#c9a227"/>
+<text x="224" y="149" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="800" fill="#3b2f25" text-anchor="middle">Ø12</text><text x="224" y="160" font-family="Arial, Helvetica, sans-serif" font-size="9" font-weight="600" fill="#5a4330" text-anchor="middle">12 m</text></g>
+
+</svg>

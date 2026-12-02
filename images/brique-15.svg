@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="600" height="400">
+<defs>
+<radialGradient id="fond" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fdf9f2"/><stop offset="1" stop-color="#eadcc6"/></radialGradient>
+<radialGradient id="ombre"><stop offset="0" stop-color="#5a4330" stop-opacity=".28"/><stop offset="1" stop-color="#5a4330" stop-opacity="0"/></radialGradient>
+
+</defs>
+<rect width="300" height="200" fill="url(#fond)"/>
+<ellipse cx="150" cy="176" rx="96" ry="11" fill="url(#ombre)"/>
+
+<polygon points="66,94 100,70 234,70 200,94" fill="#c9c4bb" stroke="#9d978d"/>
+<polygon points="200,94 234,70 234,142 200,166" fill="#8f8a82" stroke="#7d786f"/>
+<rect x="66" y="94" width="134" height="72" fill="#aaa59c" stroke="#8f8a82"/>
+<polygon points="84,90 100,79 140,79 124,90" fill="#5e5a54"/>
+<polygon points="144,90 160,79 200,79 184,90" fill="#5e5a54"/>
+<circle cx="82" cy="110" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="96" cy="140" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="120" cy="122" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="150" cy="150" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="176" cy="112" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="188" cy="140" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="110" cy="156" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="162" cy="128" r="1.2" fill="#7c776f" opacity=".5"/><circle cx="136" cy="104" r="1.2" fill="#7c776f" opacity=".5"/>
+
+</svg>

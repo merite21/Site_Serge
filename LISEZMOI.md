@@ -102,6 +102,10 @@ La date « Prix mis à jour le… » en bas du site change toute seule à chaque
 
 ### Ajouter une photo à un article
 
+Les articles de départ ont chacun une **illustration** (`images/*.svg`, générées par
+`outils/generer-illustrations.py`). Elles servent en attendant les vraies photos de la boutique :
+pour en remplacer une, il suffit d'envoyer une photo depuis la fiche de l'article dans le tableau de bord.
+
 Déposer la photo dans `images/` (par exemple `images/frigo-200l.jpg`, idéalement moins de 300 Ko), puis
 indiquer `images/frigo-200l.jpg` dans le champ « Photo » de l'article. Un lien internet vers une
 image fonctionne aussi. Sans photo, l'icône de la catégorie s'affiche.
