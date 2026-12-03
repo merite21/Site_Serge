@@ -89,7 +89,7 @@
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   border-radius: 10px; padding: 10px 14px; font-size: .9rem;
 }
-.bandeau--ok { background: var(--primaire-clair); border: 1px solid #d9c4a8; }
+.bandeau--ok { background: var(--primaire-clair); border: 1px solid #b9dcf1; }
 .indicateur { color: var(--texte-doux); font-size: .85rem; white-space: nowrap; }
 
 /* ---------- Statistiques ---------- */
@@ -138,7 +138,7 @@
   .stat:nth-child(2) { animation-delay: .07s; }
   .stat:nth-child(3) { animation-delay: .14s; }
   .stat:nth-child(4) { animation-delay: .21s; }
-  .stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(111 83 60 / .15); }
+  .stat:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(31 111 168 / .15); }
   .panneau:not([hidden]) { animation: admin-monter .45s cubic-bezier(.2, .8, .2, 1) backwards; }
   .connexion__carte { animation: admin-monter .6s cubic-bezier(.2, 1.2, .4, 1) backwards; }
   .dialog[open] { animation: admin-dialogue .4s cubic-bezier(.2, 1.2, .4, 1); }

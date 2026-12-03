@@ -1,131 +1,265 @@
 /* ==========================================================================
-   Animations de la vitrine.
-   Toutes désactivées si l'appareil demande moins d'animations (réglage d'accessibilité).
+   Animations de la vitrine (beige et bleu ciel).
+   Les mouvements sont coupés si l'appareil demande moins d'animations
+   (réglage d'accessibilité) ; les couleurs et la mise en page restent.
    ========================================================================== */
 
+/* ---------- Mise en page des éléments décoratifs (toujours) ---------- */
+
+.entete { position: relative; overflow: hidden; padding: 40px 0 78px; isolation: isolate; }
+.entete__contenu { position: relative; z-index: 2; }
+.entete__nom { font-size: clamp(1.9rem, 6vw, 3rem); letter-spacing: -.01em; }
+.entete__decor { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+
+.bulle { position: absolute; border-radius: 50%; }
+.bulle--1 { width: 340px; height: 340px; left: -90px; top: -120px; background: radial-gradient(circle, rgb(79 176 232 / .55), transparent 68%); }
+.bulle--2 { width: 300px; height: 300px; right: -60px; top: -80px; background: radial-gradient(circle, rgb(241 223 194 / .95), transparent 68%); }
+.bulle--3 { width: 220px; height: 220px; left: 38%; bottom: -60px; background: radial-gradient(circle, rgb(140 205 240 / .7), transparent 68%); }
+.bulle--4 { width: 160px; height: 160px; right: 22%; top: 20%; background: radial-gradient(circle, rgb(201 154 94 / .35), transparent 68%); }
+.bulle--5 { width: 120px; height: 120px; left: 18%; top: 30%; background: radial-gradient(circle, rgb(255 255 255 / .8), transparent 68%); }
+
+.particules { position: absolute; inset: 0; overflow: hidden; }
+.particule { position: absolute; bottom: -40px; font-size: 26px; opacity: 0; }
+
+.vague { position: absolute; left: 0; bottom: -1px; width: 100%; height: 56px; z-index: 1; display: block; }
+.vague__arriere path { fill: rgb(140 205 240 / .45); }
+.vague__avant path { fill: var(--fond); }
+
+.lettre { display: inline-block; white-space: pre; }
+
+.entete__nom { color: var(--texte); text-shadow: 0 2px 0 rgb(255 255 255 / .6); }
+
+.progression {
+  position: fixed; left: 0; top: 0; z-index: 60; height: 4px; width: 100%;
+  background: linear-gradient(90deg, var(--ciel-vif), var(--caramel), var(--primaire));
+  transform-origin: left; transform: scaleX(0);
+}
+
+/* Bouton WhatsApp flottant */
+.flottant-wa {
+  position: fixed; right: 18px; bottom: 22px; z-index: 30; width: 60px; height: 60px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--ciel-vif), var(--primaire-fonce));
+  box-shadow: 0 10px 26px rgb(31 111 168 / .45);
+  transition: bottom .4s cubic-bezier(.2, 1.3, .4, 1), transform .25s;
+}
+.flottant-wa svg { position: relative; z-index: 1; }
+.flottant-wa__onde { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ciel-vif); opacity: 0; }
+.avec-panier .flottant-wa { bottom: 96px; }
+.bulle-wa {
+  position: fixed; right: 88px; bottom: 32px; z-index: 30; max-width: 220px; margin: 0;
+  padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-size: .88rem; line-height: 1.35;
+  background: var(--surface); color: var(--texte); box-shadow: 0 10px 30px rgb(30 58 82 / .18);
+  border: 1px solid var(--bordure); transform-origin: right bottom;
+}
+.avec-panier .bulle-wa { bottom: 106px; }
+
+.haut {
+  position: fixed; left: 18px; bottom: 22px; z-index: 30; width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid var(--bordure); background: var(--surface); color: var(--primaire);
+  font-size: 1.3rem; font-weight: 800; cursor: pointer; box-shadow: var(--ombre);
+}
+.avec-panier .haut { bottom: 96px; }
+
+/* Reflet suivant la souris sur les cartes */
+.carte { position: relative; }
+.carte::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / .55), transparent 45%);
+  transition: opacity .3s;
+}
+.carte.incline::after { opacity: 1; }
+
+/* Ondulation au clic */
+.bouton, .quantite__btn, .puce { position: relative; overflow: hidden; }
+.ondulation {
+  position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0);
+  background: rgb(255 255 255 / .55);
+}
+.bouton--discuter .ondulation, .bouton--secondaire-clair .ondulation, .bouton--icone .ondulation,
+.puce:not(.puce--active) .ondulation, .quantite__btn .ondulation { background: rgb(79 176 232 / .35); }
+
+/* Squelette de chargement */
+.squelette { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 20px; }
+.squelette .carte__visuel { background: var(--primaire-clair); }
+.squelette__bloc { height: 14px; border-radius: 8px; background: var(--primaire-clair); margin-bottom: 10px; }
+
+/* Élément qui vole vers le panier, confettis */
+.volant { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 8px 12px rgb(30 58 82 / .3)); }
+.confetti { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; width: 9px; height: 14px; border-radius: 2px; }
+
+/* ==========================================================================
+   Mouvements
+   ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
 
-  /* ---------- En-tête : dégradé vivant et reflet qui passe ---------- */
-  .entete {
-    position: relative; overflow: hidden;
-    background: linear-gradient(120deg, #6f533c, #9a7656, #7d5f45, #a07c5c);
-    background-size: 300% 300%;
-    animation: degrade 14s ease-in-out infinite;
-  }
-  .entete::after {
-    content: ""; position: absolute; inset: -50% auto -50% -30%; width: 30%;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .18), transparent);
-    transform: skewX(-20deg);
-    animation: reflet 7s ease-in-out 1.2s infinite;
-    pointer-events: none;
-  }
-  .entete__contenu { position: relative; z-index: 1; }
-  .entete__nom, .entete__slogan, .entete__actions > * {
-    animation: monter .8s cubic-bezier(.2, .8, .2, 1) backwards;
-  }
-  .entete__slogan { animation-delay: .12s; }
-  .entete__actions > :nth-child(1) { animation-delay: .24s; }
-  .entete__actions > :nth-child(2) { animation-delay: .32s; }
-  .bouton--whatsapp.entete-pulse { animation: monter .8s cubic-bezier(.2, .8, .2, 1) .24s backwards, pulsation 2.6s ease-out 1.6s infinite; }
+  /* ---------- En-tête vivant ---------- */
+  .entete { background-size: 220% 220%; animation: degrade 12s ease-in-out infinite; }
+  .bulle--1 { animation: derive-1 16s ease-in-out infinite; }
+  .bulle--2 { animation: derive-2 19s ease-in-out infinite; }
+  .bulle--3 { animation: derive-3 14s ease-in-out infinite; }
+  .bulle--4 { animation: derive-2 11s ease-in-out -4s infinite reverse; }
+  .bulle--5 { animation: derive-1 13s ease-in-out -6s infinite reverse; }
 
-  /* ---------- Puces de catégorie ---------- */
-  .puce { transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background .2s, border-color .2s, color .2s; }
-  .puce:hover { transform: translateY(-2px); }
-  .puce:active { transform: scale(.93); }
-  .puce--active { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .particule { animation: monter-particule var(--duree, 14s) linear var(--retard, 0s) infinite; }
 
-  /* ---------- Apparition des articles au défilement ---------- */
-  .js-anim .grille .carte:not(.visible) { opacity: 0; transform: translateY(28px) scale(.96); }
-  .js-anim .grille .carte.visible {
-    /* « backwards » : une fois finie, l'animation laisse la place à l'effet de survol */
-    animation: apparition .7s cubic-bezier(.2, .8, .2, 1) var(--delai, 0ms) backwards;
-  }
-  .js-anim .grille .carte.carte--cible.visible {
-    animation: apparition .7s cubic-bezier(.2, .8, .2, 1) backwards, cible 1.2s ease-in-out .7s 3;
-  }
+  .vague__arriere { animation: vague 16s linear infinite; }
+  .vague__avant { animation: vague 10s linear infinite reverse; }
 
-  .section__titre { position: relative; padding-bottom: 6px; }
-  .section__titre::after {
-    content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 56px;
-    border-radius: 3px; background: linear-gradient(90deg, var(--primaire), var(--accent));
-    transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.2, .8, .2, 1) .15s;
+  /* Lettres qui tombent une à une, puis une vague bleue qui parcourt le titre */
+  .entete__nom .lettre {
+    animation: lettre .8s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * 45ms) backwards,
+               vague-lettre 6s ease-in-out calc(var(--i) * 60ms + 2s) infinite;
   }
-  .js-anim .section.visible .section__titre::after, html:not(.js-anim) .section__titre::after { transform: scaleX(1); }
+  .entete__slogan { animation: flou-entree 1s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
+  .entete__actions > * { animation: rebond-entree .9s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+  .entete__actions > :nth-child(1) { animation-delay: .8s; }
+  .entete__actions > :nth-child(2) { animation-delay: .95s; }
 
-  /* ---------- Cartes : survol, icône qui flotte, photo qui zoome ---------- */
-  .carte { transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s; will-change: transform; }
+  /* ---------- Recherche et catégories ---------- */
+  .recherche input { transition: box-shadow .3s, border-color .3s, transform .3s; }
+  .recherche input:focus { box-shadow: 0 0 0 4px rgb(79 176 232 / .25), 0 8px 24px rgb(31 111 168 / .12); border-color: var(--ciel-vif); transform: translateY(-1px); }
+  .recherche__icone { transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+  .recherche:focus-within .recherche__icone { transform: translateY(-50%) scale(1.25) rotate(-12deg); }
+
+  .categories.entree .puce { animation: glisser-gauche .6s cubic-bezier(.2, .9, .3, 1.2) calc(var(--i, 0) * 70ms + .3s) backwards; }
+  .puce { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s, background .25s, color .25s; }
+  .puce:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgb(31 111 168 / .16); }
+  .puce--active { background-size: 200% 200%; animation: degrade 4s ease infinite; box-shadow: 0 8px 20px rgb(31 111 168 / .3); }
+
+  /* ---------- Articles : entrée en 3D au défilement ---------- */
+  .grille { perspective: 1200px; }
+  .js-anim .grille .carte:not(.visible) { opacity: 0; transform: translateY(70px) rotateX(28deg) scale(.92); }
+  .js-anim .grille .carte.visible { animation: entree-3d .9s cubic-bezier(.2, .9, .25, 1.15) var(--delai, 0ms) backwards; }
+  .js-anim .grille .carte.carte--cible.visible { animation: entree-3d .9s cubic-bezier(.2, .9, .25, 1.15) backwards, cible 1.3s ease-in-out 1s 3; }
+
+  .carte { transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s; }
+  .carte.incline { transition: transform .08s linear, box-shadow .3s; box-shadow: 0 24px 50px rgb(31 111 168 / .22); }
   @media (hover: hover) {
-    .carte:hover { transform: translateY(-6px); box-shadow: 0 14px 34px rgb(111 83 60 / .18); }
-    .carte:hover .carte__icone { transform: scale(1.18) rotate(-8deg); }
-    .carte:hover .carte__visuel img { transform: scale(1.06); }
+    .carte:hover { box-shadow: 0 20px 44px rgb(31 111 168 / .2); }
+    .carte:hover .carte__visuel img { transform: scale(1.1) translateY(-4px); }
   }
   .carte__visuel { overflow: hidden; }
-  .carte__visuel img { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
-  .carte__icone { display: inline-block; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
-  .carte__icone > span { display: inline-block; animation: flotter 4s ease-in-out infinite; animation-delay: var(--delai-flotte, 0s); }
-  .carte--cible { animation: cible 1.2s ease-in-out 3; }
+  .carte__visuel img { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .carte__visuel img, .carte__icone > span { animation: flotter 5s ease-in-out var(--flotte, 0s) infinite; }
+  .carte__icone > span { display: inline-block; }
 
-  .badge--rupture { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) .4s both; }
+  /* Reflet qui balaie la case « Gros » */
+  .prix--gros:not(.prix--absent) { position: relative; overflow: hidden; }
+  .prix--gros:not(.prix--absent)::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 45%; left: -60%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / .75), transparent);
+    animation: balayage 4.5s ease-in-out var(--flotte, 0s) infinite;
+  }
+  .badge--rupture { animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) .5s backwards, clignote 2.4s ease-in-out 1.2s infinite; }
+
+  /* Titres de section : trait qui se dessine, icône qui danse */
+  .section__titre { position: relative; padding-bottom: 8px; }
+  .section__titre::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 80px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--ciel-vif), var(--caramel));
+    transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.2, .8, .2, 1) .2s;
+  }
+  .section__titre > span { display: inline-block; }
+  .js-anim .section.visible .section__titre::after { transform: scaleX(1); }
+  .js-anim .section.visible .section__titre > span { animation: danse 1s cubic-bezier(.3, 1.6, .5, 1) .3s; }
+  html:not(.js-anim) .section__titre::after { transform: scaleX(1); }
 
   /* ---------- Boutons ---------- */
-  .bouton { transition: background .2s, transform .2s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s; }
-  .bouton--whatsapp:hover { box-shadow: 0 6px 18px rgb(37 211 102 / .35); transform: translateY(-1px); }
-  .quantite { animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .bouton { transition: background .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s; }
+  .bouton:hover { transform: translateY(-2px); }
+  .bouton--whatsapp:hover { box-shadow: 0 10px 22px rgb(31 111 168 / .35); }
+  .bouton--brillant::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / .55), transparent);
+    animation: balayage 3.8s ease-in-out var(--flotte, 0s) infinite;
+  }
+  .bouton--discuter__icone { display: inline-block; animation: hoche 3s ease-in-out var(--flotte, 0s) infinite; }
+  .ondulation { animation: onde .6s ease-out forwards; }
+
+  .quantite { animation: pop .4s cubic-bezier(.3, 1.6, .5, 1); }
   .quantite__btn { transition: background .15s, transform .15s; }
   .quantite__btn:active { transform: scale(.85); }
-  .quantite__valeur.change { animation: chiffre .3s ease-out; }
+  .quantite__valeur.change { animation: chiffre .35s ease-out; }
 
   /* ---------- Panier ---------- */
-  .barre-panier:not([hidden]) { animation: glisser-haut .5s cubic-bezier(.2, 1.3, .4, 1); }
-  .barre-panier.rebond .barre-panier__resume { animation: rebond .5s cubic-bezier(.3, 1.8, .5, 1); }
-  .panier[open] { animation: dialogue .45s cubic-bezier(.2, 1.2, .4, 1); }
+  .barre-panier:not([hidden]) { animation: glisser-haut .6s cubic-bezier(.2, 1.3, .4, 1); }
+  .barre-panier.rebond .barre-panier__resume { animation: rebond .6s cubic-bezier(.3, 1.8, .5, 1); }
+  .panier[open] { animation: dialogue .5s cubic-bezier(.2, 1.25, .4, 1); }
   .panier[open]::backdrop { animation: fondu .3s ease-out; }
-  .panier__ligne { animation: monter .45s cubic-bezier(.2, .8, .2, 1) backwards; }
-  .panier__ligne:nth-child(2) { animation-delay: .05s; }
-  .panier__ligne:nth-child(3) { animation-delay: .1s; }
-  .panier__ligne:nth-child(n+4) { animation-delay: .15s; }
-  .panier__gros { display: inline-block; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .panier__ligne { animation: glisser-gauche .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .panier__ligne:nth-child(2) { animation-delay: .06s; }
+  .panier__ligne:nth-child(3) { animation-delay: .12s; }
+  .panier__ligne:nth-child(n+4) { animation-delay: .18s; }
+  .panier__gros { display: inline-block; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
 
-  /* ---------- Squelette de chargement ---------- */
-  .squelette .carte { pointer-events: none; }
-  .squelette__bloc {
-    border-radius: 8px;
-    background: linear-gradient(90deg, var(--primaire-clair) 25%, #f8f1e7 50%, var(--primaire-clair) 75%);
+  /* ---------- Bouton WhatsApp flottant ---------- */
+  .flottant-wa { animation: rebond-entree 1s cubic-bezier(.3, 1.6, .5, 1) 1.4s backwards, balance 5s ease-in-out 3s infinite; }
+  .flottant-wa:hover { transform: scale(1.1) rotate(-8deg); }
+  .flottant-wa__onde { animation: onde-wa 2.4s ease-out 2s infinite; }
+  .flottant-wa__onde--2 { animation-delay: 3.2s; }
+  .bulle-wa:not([hidden]) { animation: bulle-apparait .6s cubic-bezier(.3, 1.6, .5, 1); }
+  .bulle-wa.part { animation: bulle-part .4s ease-in forwards; }
+
+  .haut:not([hidden]) { animation: rebond-entree .6s cubic-bezier(.3, 1.6, .5, 1); }
+
+  .squelette__bloc, .squelette .carte__visuel {
+    background: linear-gradient(90deg, var(--primaire-clair) 25%, #fbf6ee 50%, var(--primaire-clair) 75%);
     background-size: 200% 100%; animation: miroiter 1.3s linear infinite;
   }
 
-  .toast { transition: opacity .3s, transform .4s cubic-bezier(.2, 1.4, .4, 1); }
+  .toast { transition: opacity .3s, transform .5s cubic-bezier(.2, 1.5, .4, 1); }
 }
 
-/* Squelette visible même sans animation */
-.squelette { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-top: 20px; }
-.squelette .carte__visuel { background: var(--primaire-clair); }
-.squelette__bloc { height: 14px; background: var(--primaire-clair); margin-bottom: 10px; }
-
-/* Élément qui vole vers le panier, et confettis */
-.volant {
-  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none;
-  font-size: 2.2rem; line-height: 1; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .25));
-}
-.confetti { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; width: 9px; height: 14px; border-radius: 2px; }
-
+/* ==========================================================================
+   Images clés
+   ========================================================================== */
 @keyframes degrade { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-@keyframes reflet { 0% { left: -30%; } 45%, 100% { left: 130%; } }
-@keyframes monter { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-@keyframes apparition {
-  from { opacity: 0; transform: translateY(28px) scale(.96); }
-  to { opacity: 1; transform: none; }
+@keyframes derive-1 { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(120px, 50px) scale(1.2); } 66% { transform: translate(40px, 90px) scale(.9); } }
+@keyframes derive-2 { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-140px, 70px) scale(1.25); } }
+@keyframes derive-3 { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-90px, -50px) scale(1.15); } }
+@keyframes monter-particule {
+  0% { transform: translateY(0) rotate(0deg) scale(.7); opacity: 0; }
+  12% { opacity: .75; }
+  85% { opacity: .5; }
+  100% { transform: translateY(calc(-1 * var(--hauteur, 260px))) translateX(var(--derive, 30px)) rotate(var(--tour, 200deg)) scale(1.1); opacity: 0; }
 }
-@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-@keyframes pulsation {
-  0% { box-shadow: 0 0 0 0 rgb(37 211 102 / .55); }
-  70%, 100% { box-shadow: 0 0 0 14px rgb(37 211 102 / 0); }
+@keyframes vague { from { transform: translateX(0); } to { transform: translateX(-1440px); } }
+@keyframes lettre {
+  0% { opacity: 0; transform: translateY(-70px) rotate(-25deg) scale(.4); }
+  60% { opacity: 1; transform: translateY(8px) rotate(6deg) scale(1.15); }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes cible { 0%, 100% { box-shadow: 0 0 0 3px var(--accent), var(--ombre); } 50% { box-shadow: 0 0 0 7px rgb(200 145 58 / .35), var(--ombre); } }
-@keyframes chiffre { 0% { transform: scale(1.35); color: var(--primaire); } 100% { transform: none; } }
+@keyframes vague-lettre { 0%, 12%, 100% { transform: none; color: var(--texte); } 5% { transform: translateY(-10px) scale(1.12); color: var(--primaire); } }
+@keyframes flou-entree { from { opacity: 0; filter: blur(10px); transform: translateY(14px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes rebond-entree { 0% { opacity: 0; transform: scale(.3) translateY(30px); } 60% { opacity: 1; transform: scale(1.12) translateY(-4px); } 100% { transform: none; } }
+@keyframes glisser-gauche { from { opacity: 0; transform: translateX(60px); } to { opacity: 1; transform: none; } }
+@keyframes entree-3d {
+  0% { opacity: 0; transform: translateY(70px) rotateX(28deg) scale(.92); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes flotter { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes balayage { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes clignote { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+@keyframes danse { 0% { transform: scale(1) rotate(0); } 30% { transform: scale(1.5) rotate(-15deg); } 60% { transform: scale(1.2) rotate(12deg); } 100% { transform: none; } }
+@keyframes hoche { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-18deg) scale(1.2); } 90% { transform: rotate(14deg) scale(1.2); } 95% { transform: rotate(-8deg); } }
+@keyframes onde { to { transform: scale(4); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes cible { 0%, 100% { box-shadow: 0 0 0 3px var(--ciel-vif), var(--ombre); } 50% { box-shadow: 0 0 0 9px rgb(79 176 232 / .35), var(--ombre); } }
+@keyframes chiffre { 0% { transform: scale(1.5); color: var(--primaire); } 100% { transform: none; } }
 @keyframes glisser-haut { from { transform: translateY(110%); } to { transform: none; } }
-@keyframes rebond { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@keyframes dialogue { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes rebond { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes dialogue { from { opacity: 0; transform: translateY(60px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes fondu { from { opacity: 0; } to { opacity: 1; } }
+@keyframes balance { 0%, 86%, 100% { transform: rotate(0); } 89% { transform: rotate(-14deg) scale(1.08); } 92% { transform: rotate(12deg) scale(1.08); } 95% { transform: rotate(-6deg); } }
+@keyframes onde-wa { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes bulle-apparait { from { opacity: 0; transform: scale(.4) translate(20px, 10px); } to { opacity: 1; transform: none; } }
+@keyframes bulle-part { to { opacity: 0; transform: scale(.6) translate(20px, 10px); } }
 @keyframes miroiter { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (max-width: 560px) {
+  .entete { padding: 26px 0 64px; }
+  .flottant-wa { width: 54px; height: 54px; right: 14px; }
+  .bulle-wa { right: 76px; max-width: 190px; }
+}
+body:has(.toast--visible) .bulle-wa { display: none; }

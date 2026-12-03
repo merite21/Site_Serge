@@ -8,13 +8,20 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Notre catalogue et nos prix">
   <meta property="og:description" content="Électroménager, ciment, électricité et plus. Vente en gros et en détail.">
-  <meta name="theme-color" content="#6f533c">
+  <meta name="theme-color" content="#d8ecf7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
-  <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/animations.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <link rel="stylesheet" href="assets/css/animations.css?v=4">
 </head>
 <body>
+  <div class="progression" id="progression" aria-hidden="true"></div>
+
   <header class="entete">
+    <div class="entete__decor" aria-hidden="true">
+      <span class="bulle bulle--1"></span><span class="bulle bulle--2"></span><span class="bulle bulle--3"></span>
+      <span class="bulle bulle--4"></span><span class="bulle bulle--5"></span>
+      <div class="particules" id="particules"></div>
+    </div>
     <div class="conteneur entete__contenu">
       <div>
         <h1 class="entete__nom" id="boutique-nom">Catalogue</h1>
@@ -29,6 +36,10 @@
         </a>
       </div>
     </div>
+    <svg class="vague" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+      <g class="vague__arriere"><path d="M0 34 Q180 4 360 34 T720 34 T1080 34 T1440 34 T1800 34 T2160 34 T2520 34 T2880 34 V70 H0 Z"/></g>
+      <g class="vague__avant"><path d="M0 44 Q180 18 360 44 T720 44 T1080 44 T1440 44 T1800 44 T2160 44 T2520 44 T2880 44 V70 H0 Z"/></g>
+    </svg>
   </header>
 
   <div class="barre" id="barre">
@@ -86,13 +97,22 @@
     </form>
   </dialog>
 
+  <!-- Discussion WhatsApp, toujours à portée de main -->
+  <a class="flottant-wa" id="flottant-wa" href="#" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">
+    <span class="flottant-wa__onde" aria-hidden="true"></span><span class="flottant-wa__onde flottant-wa__onde--2" aria-hidden="true"></span>
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.6 3 15.6c0 2.5.8 4.9 2.1 6.9L3.6 29l6.8-1.8c1.7.9 3.6 1.4 5.6 1.4 7.2 0 13-5.6 13-12.6S23.2 3 16 3zm0 23.2c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4 1.1 1.1-3.9-.3-.4c-1-1.6-1.6-3.5-1.6-5.4C5.7 10.1 10.3 5.6 16 5.6s10.3 4.5 10.3 10.1S21.7 26.2 16 26.2zm5.7-7.6c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
+  </a>
+  <p class="bulle-wa" id="bulle-wa" hidden>Une question sur un prix ? <strong>Discutons sur WhatsApp</strong> 👋</p>
+
+  <button type="button" class="haut" id="btn-haut" aria-label="Revenir en haut" hidden>↑</button>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js"></script>
-  <script src="data/catalogue.js"></script>
-  <script src="assets/js/commun.js"></script>
-  <script src="assets/js/animations.js"></script>
-  <script src="assets/js/donnees.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/config.js?v=4"></script>
+  <script src="data/catalogue.js?v=4"></script>
+  <script src="assets/js/commun.js?v=4"></script>
+  <script src="assets/js/animations.js?v=4"></script>
+  <script src="assets/js/donnees.js?v=4"></script>
+  <script src="assets/js/app.js?v=4"></script>
 </body>
 </html>

@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="600" height="400">
 <defs>
-<radialGradient id="fond" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fdf9f2"/><stop offset="1" stop-color="#eadcc6"/></radialGradient>
-<radialGradient id="ombre"><stop offset="0" stop-color="#5a4330" stop-opacity=".28"/><stop offset="1" stop-color="#5a4330" stop-opacity="0"/></radialGradient>
+<linearGradient id="fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf3e6"/><stop offset=".55" stop-color="#f4f1ec"/><stop offset="1" stop-color="#d6ecf8"/></linearGradient><radialGradient id="halo-fond" cx="50%" cy="42%" r="55%"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<radialGradient id="ombre"><stop offset="0" stop-color="#1e3a52" stop-opacity=".22"/><stop offset="1" stop-color="#1e3a52" stop-opacity="0"/></radialGradient>
 <linearGradient id="ecran" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3c72"/><stop offset=".55" stop-color="#6a3093"/><stop offset="1" stop-color="#c0392b"/></linearGradient>
 </defs>
 <rect width="300" height="200" fill="url(#fond)"/>
+<rect width="300" height="200" fill="url(#halo-fond)"/>
 <ellipse cx="150" cy="178" rx="96" ry="11" fill="url(#ombre)"/>
 
 <line x1="86" y1="150" x2="74" y2="174" stroke="#2b2d31" stroke-width="5" stroke-linecap="round"/>

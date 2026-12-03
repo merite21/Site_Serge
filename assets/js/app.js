@@ -43,11 +43,26 @@
     return location.origin + location.pathname + "?cat=" + encodeURIComponent(p.categorie) + "#" + encodeURIComponent(p.id);
   }
 
+  // Message prêt à envoyer pour discuter du prix réel d'un article.
+  function messageDiscussion(p) {
+    const devise = boutique.devise;
+    const gros = p.prixGros !== null && p.prixGros !== undefined && p.prixGros !== ""
+      ? " — gros : " + formatPrix(p.prixGros, devise) + (p.qteMinGros ? " dès " + p.qteMinGros + " " + pluriel(p.unite || "unité", p.qteMinGros) : "")
+      : "";
+    return "Bonjour 👋\nJe suis intéressé(e) par cet article : *" + p.nom + "*\n" +
+      "Prix affiché : " + formatPrix(p.prixDetail, devise) + " / " + (p.unite || "unité") + gros + "\n\n" +
+      "Quel est votre meilleur prix pour cet article ? Est-il disponible ?\n" +
+      lienProduit(p);
+  }
+
   /* ---------- En-tête et pied de page ---------- */
 
   function afficherBoutique() {
     document.title = boutique.nom + " — Catalogue";
     el.nom.textContent = boutique.nom;
+    Anim.lettres?.(el.nom);
+    Anim.particules?.(document.getElementById("particules"), categories.map((c) => c.icone).filter(Boolean));
+    document.getElementById("flottant-wa").href = lienWhatsApp("Bonjour 👋, j'ai une question sur vos articles et vos prix.");
     el.slogan.textContent = boutique.slogan || "";
     el.whatsapp.href = lienWhatsApp("Bonjour, je viens de consulter votre catalogue.");
     el.appel.href = "tel:" + String(boutique.telephone || "").replace(/\s/g, "");
@@ -83,6 +98,7 @@
         .filter((c) => compte[c.id])
         .map((c) => puce(c.id, echapper(c.icone || "") + " " + echapper(c.nom), compte[c.id]))
         .join("");
+    Anim.puces?.(el.categories);
   }
 
   function produitsFiltres() {
@@ -194,8 +210,10 @@
 
   function actionsCarte(p) {
     const partager = '<button type="button" class="bouton bouton--icone" data-partager="' + echapper(p.id) + '" title="Copier le lien de cet article" aria-label="Partager ' + echapper(p.nom) + '">🔗</button>';
+    const discuter = '<a class="bouton bouton--discuter" href="' + echapper(lienWhatsApp(messageDiscussion(p))) + '" target="_blank" rel="noopener">' +
+      '<span class="bouton--discuter__icone" aria-hidden="true">💬</span> Demander le prix réel</a>';
     if (p.disponible === false) {
-      return '<a class="bouton bouton--secondaire-clair bouton--plein" href="' + echapper(lienWhatsApp("Bonjour, quand aurez-vous à nouveau : " + p.nom + " ?\n" + lienProduit(p))) + '" target="_blank" rel="noopener">Me prévenir</a>' + partager;
+      return '<a class="bouton bouton--secondaire-clair bouton--plein" href="' + echapper(lienWhatsApp("Bonjour 👋, quand aurez-vous à nouveau : *" + p.nom + "* ?\n" + lienProduit(p))) + '" target="_blank" rel="noopener">🔔 Me prévenir</a>' + partager + discuter;
     }
     const q = panier[p.id];
     const commander = q
@@ -204,8 +222,8 @@
           '<input class="quantite__valeur" type="number" min="0" step="1" inputmode="numeric" value="' + q + '" data-qte-saisie="' + echapper(p.id) + '" aria-label="Quantité">' +
           '<button type="button" class="quantite__btn" data-qte="1" data-id="' + echapper(p.id) + '" aria-label="Ajouter un">+</button>' +
         "</div>"
-      : '<button type="button" class="bouton bouton--whatsapp bouton--plein" data-ajouter="' + echapper(p.id) + '">🛒 Ajouter</button>';
-    return commander + partager;
+      : '<button type="button" class="bouton bouton--whatsapp bouton--plein bouton--brillant" data-ajouter="' + echapper(p.id) + '">🛒 Ajouter</button>';
+    return commander + partager + discuter;
   }
 
   function majCarte(id) {
