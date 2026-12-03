@@ -12,8 +12,9 @@ le bouton « Me prévenir » envoie une demande sur WhatsApp.
 ## Le site en un coup d'œil
 
 Menu fixe en haut de page, puis : **accueil** (nom, slogan, chiffres clés, vitrine animée), **rayons**,
-**plus grosses économies en gros** (bandeau défilant, calculé automatiquement), **catalogue** (recherche,
-filtres, cartes), **commander en 4 étapes**, **pourquoi acheter chez nous**, **à propos** (texte, adresse,
+**plus grosses économies en gros** (bandeau défilant, calculé automatiquement), **Commander** (le
+catalogue : recherche, filtres, cartes, ajout à la commande ; le menu « 🛒 Commander » y mène directement),
+**pourquoi acheter chez nous**, **à propos** (texte, adresse,
 horaires, téléphone), **questions fréquentes**, **contact** et pied de page.
 
 Chaque article a une **fiche détaillée** (bouton « En savoir plus », ou clic sur la photo ou le nom) :
@@ -46,6 +47,12 @@ Le site fonctionne de deux façons :
 | Mise en place | Aucune | Environ 10 minutes (voir plus bas) |
 
 Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/config.js`.
+
+## Ouverture de WhatsApp
+
+Les boutons WhatsApp ouvrent **directement l'application** quand elle est installée (téléphone Android,
+iPhone, ordinateur avec WhatsApp Desktop). Ce n'est que si WhatsApp n'est pas installé que la page
+WhatsApp proposant de le télécharger s'affiche.
 
 ## Liens à envoyer aux clients
 

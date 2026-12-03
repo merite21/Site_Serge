@@ -51,6 +51,39 @@
     return "https://wa.me/" + numero + "?text=" + encodeURIComponent(message);
   }
 
+  /*
+   * Ouvre la discussion directement dans l'application WhatsApp si elle est installée
+   * (téléphone ou ordinateur). Sinon seulement, page WhatsApp qui propose de la télécharger.
+   * - Android : lien « intent » ; Android bascule lui-même sur la page de secours sans l'application.
+   * - iPhone et ordinateur : lien « whatsapp:// » ; si la page n'a pas été quittée au bout d'un
+   *   court instant, l'application n'est pas là et on ouvre la page de secours.
+   */
+  const estAndroid = /Android/i.test(navigator.userAgent);
+  function ouvrirWhatsApp(message) {
+    const numero = String(boutique.whatsapp || "").replace(/\D/g, "");
+    const texte = encodeURIComponent(message);
+    const secours = "https://api.whatsapp.com/send?phone=" + numero + "&text=" + texte;
+
+    if (estAndroid) {
+      location.href = "intent://send?phone=" + numero + "&text=" + texte +
+        "#Intent;scheme=whatsapp;S.browser_fallback_url=" + encodeURIComponent(secours) + ";end";
+      return;
+    }
+
+    let applicationOuverte = false;
+    const quitte = () => { applicationOuverte = true; };
+    addEventListener("blur", quitte);
+    addEventListener("pagehide", quitte);
+    document.addEventListener("visibilitychange", quitte);
+    location.href = "whatsapp://send?phone=" + numero + "&text=" + texte;
+    setTimeout(() => {
+      removeEventListener("blur", quitte);
+      removeEventListener("pagehide", quitte);
+      document.removeEventListener("visibilitychange", quitte);
+      if (!applicationOuverte && !document.hidden) location.href = secours;
+    }, 1800);
+  }
+
   function lienProduit(p) {
     return location.origin + location.pathname + "?cat=" + encodeURIComponent(p.categorie) + "#" + encodeURIComponent(p.id);
   }
@@ -114,7 +147,12 @@
     const lien = e.target.closest("a[data-wa]");
     if (!lien || !boutique) return;
     const message = preparerDemande(lien);
-    if (message) lien.href = lienWhatsApp(message);
+    if (!message) return;
+    lien.href = lienWhatsApp(message);
+    // Ctrl/Cmd-clic ou clic du milieu : on laisse le navigateur ouvrir le lien comme il veut.
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    ouvrirWhatsApp(message);
   }, true);
 
   function visuel(p, classe) {
@@ -514,6 +552,8 @@
     const lignes = lignesPanier();
     const nb = lignes.length;
     el.barrePanier.hidden = !nb;
+    $("menu-nb").hidden = !nb;
+    $("menu-nb").textContent = nb;
     document.body.classList.toggle("avec-panier", nb > 0);
     if (!nb) return;
     if (!el.panierResume.querySelector(".panier-montant")) {

@@ -41,6 +41,12 @@ main { padding: 0; scroll-margin-top: 0; }
 .menu a:hover::after, .menu a.actif::after { transform: scaleX(1); }
 .menu a.actif { color: var(--primaire); }
 .navigation__wa { min-height: 40px; padding: 8px 14px; }
+.menu a.menu__commander { color: var(--primaire-fonce); background: var(--primaire-clair); }
+.menu a.menu__commander:hover { background: #d3ebf8; }
+.menu__nb {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; margin-left: 4px; border-radius: 999px;
+  background: var(--caramel); color: #fff; font-size: .72rem; font-weight: 800; vertical-align: 1px;
+}
 .menu-burger { display: none; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; padding: 10px; border-radius: 10px; }
 .menu-burger span { display: block; height: 2.5px; margin: 5px 0; border-radius: 2px; background: var(--texte); transition: transform .35s, opacity .25s; }
 .navigation--ouverte .menu-burger span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
@@ -179,29 +185,6 @@ main { padding: 0; scroll-margin-top: 0; }
 .affaire__prix { font-weight: 800; color: var(--primaire-fonce); font-variant-numeric: tabular-nums; }
 .affaire__prix s { color: var(--texte-doux); font-weight: 500; font-size: .85rem; }
 .affaire__condition { font-size: .8rem; color: var(--texte-doux); }
-
-/* ---------- Étapes ---------- */
-.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr); counter-reset: etape; position: relative; }
-.etapes::before {
-  content: ""; position: absolute; left: 12%; right: 12%; top: 46px; height: 3px; border-radius: 3px;
-  background: repeating-linear-gradient(90deg, var(--caramel) 0 12px, transparent 12px 22px); opacity: .55;
-}
-.etape {
-  position: relative; counter-increment: etape; text-align: center; padding: 24px 18px 22px;
-  border-radius: 22px; background: var(--surface); box-shadow: var(--ombre); border: 1px solid var(--bordure);
-}
-.etape::before {
-  content: counter(etape); position: absolute; top: 12px; right: 14px; font-weight: 900; font-size: 2.2rem; line-height: 1;
-  color: var(--primaire-clair); -webkit-text-stroke: 1px var(--ciel);
-}
-.etape__icone {
-  position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; font-size: 1.7rem;
-  background: linear-gradient(135deg, var(--ciel), var(--sable)); box-shadow: 0 8px 20px rgb(31 111 168 / .2);
-}
-.etape h3 { font-size: 1.08rem; margin-bottom: 6px; }
-.etape p { color: var(--texte-doux); font-size: .93rem; }
-@media (max-width: 860px) { .etapes { grid-template-columns: 1fr 1fr; } .etapes::before { display: none; } }
-@media (max-width: 520px) { .etapes { grid-template-columns: 1fr; } }
 
 /* ---------- Atouts ---------- */
 .atouts { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
@@ -363,7 +346,6 @@ main { padding: 0; scroll-margin-top: 0; }
   .js-anim [data-reveler].visible { animation: bloc-entree .9s cubic-bezier(.2, .9, .25, 1.1) calc(var(--i, 0) * 110ms) backwards; }
   .js-anim .rayon[data-reveler]:not(.visible) { transform: translateY(50px) rotate(-3deg) scale(.9); }
   .js-anim .rayon[data-reveler].visible { animation-name: rayon-entree; }
-  .js-anim .etape[data-reveler].visible .etape__icone { animation: danse 1s cubic-bezier(.3, 1.6, .5, 1) .5s; }
   .js-anim .apropos__texte[data-reveler]:not(.visible) { transform: translateX(-50px); }
   .js-anim .infos[data-reveler]:not(.visible) { transform: translateX(50px); }
   .js-anim .apropos__texte.visible, .js-anim .infos.visible { animation-name: lateral-entree; }
