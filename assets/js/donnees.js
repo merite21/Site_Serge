@@ -106,6 +106,31 @@
     };
   }
 
+  /* ---------- Demandes envoyées par WhatsApp ---------- */
+
+  // Référence courte reprise dans le message WhatsApp, ex. « C-7KP3Q2 » (C = commande).
+  const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sans 0/O ni 1/I, pour éviter les confusions
+  const PREFIXES = { prix: "P", commande: "C", rupture: "R", question: "Q" };
+  function nouveauCode(type) {
+    const octets = crypto.getRandomValues(new Uint8Array(6));
+    return (PREFIXES[type] || "Q") + "-" + [...octets].map((o) => ALPHABET[o % ALPHABET.length]).join("");
+  }
+
+  // Envoi « au fil de l'eau » : la page peut ouvrir WhatsApp sans attendre la réponse.
+  function enregistrerDemande(demande) {
+    if (!enLigne) return;
+    try {
+      fetch(cfg.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/demandes", {
+        method: "POST",
+        keepalive: true,
+        headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+        body: JSON.stringify(demande),
+      }).catch((err) => console.warn("Demande non enregistrée :", err));
+    } catch (err) {
+      console.warn("Demande non enregistrée :", err);
+    }
+  }
+
   /* ---------- Authentification ---------- */
 
   const auth = {
@@ -165,6 +190,18 @@
       const sb = await client();
       verifier(await sb.from("produits").update(depuisProduit(champs)).eq("id", id));
     },
+    async demandes() {
+      const sb = await client();
+      return verifier(await sb.from("demandes").select("*").order("created_at", { ascending: false }).limit(500));
+    },
+    async modifierDemande(id, champs) {
+      const sb = await client();
+      verifier(await sb.from("demandes").update(champs).eq("id", id));
+    },
+    async supprimerDemande(id) {
+      const sb = await client();
+      verifier(await sb.from("demandes").delete().eq("id", id));
+    },
     async supprimerProduit(id) {
       const sb = await client();
       verifier(await sb.from("produits").delete().eq("id", id));
@@ -179,5 +216,5 @@
     },
   };
 
-  window.Donnees = { enLigne, charger, auth, ecriture };
+  window.Donnees = { enLigne, charger, auth, ecriture, nouveauCode, enregistrerDemande };
 })();

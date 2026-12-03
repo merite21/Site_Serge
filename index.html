@@ -10,9 +10,9 @@
   <meta property="og:description" content="Électroménager, ciment, électricité et plus. Vente en gros et en détail.">
   <meta name="theme-color" content="#d8ecf7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
-  <link rel="stylesheet" href="assets/css/style.css?v=6">
-  <link rel="stylesheet" href="assets/css/animations.css?v=6">
-  <link rel="stylesheet" href="assets/css/sections.css?v=6">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/animations.css?v=7">
+  <link rel="stylesheet" href="assets/css/sections.css?v=7">
 </head>
 <body>
   <a class="aller-contenu" href="#catalogue-section">Aller au catalogue</a>
@@ -30,7 +30,7 @@
         <li><a href="#faq">Questions</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <a class="bouton bouton--whatsapp navigation__wa" id="lien-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span><span class="navigation__wa-texte"> WhatsApp</span></a>
+      <a class="bouton bouton--whatsapp navigation__wa" id="lien-whatsapp" data-wa="question" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span><span class="navigation__wa-texte"> WhatsApp</span></a>
       <button type="button" class="menu-burger" id="btn-menu" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
     </div>
   </nav>
@@ -178,7 +178,7 @@
           <h2 id="titre-contact">Une question, un devis, une grosse commande ?</h2>
           <p>Écrivez-nous ou appelez-nous : nous vous répondons avec la disponibilité et le meilleur prix.</p>
           <div class="appel-action__boutons">
-            <a class="bouton bouton--blanc bouton--grand" id="contact-whatsapp" href="#" target="_blank" rel="noopener">💬 Écrire sur WhatsApp</a>
+            <a class="bouton bouton--blanc bouton--grand" id="contact-whatsapp" data-wa="question" href="#" target="_blank" rel="noopener">💬 Écrire sur WhatsApp</a>
             <a class="bouton bouton--contour bouton--grand" id="contact-appel" href="#">📞 Appeler</a>
             <a class="bouton bouton--contour bouton--grand" id="contact-carte" href="#" target="_blank" rel="noopener">📍 Itinéraire</a>
           </div>
@@ -220,7 +220,7 @@
         <div class="carte__prix fiche__prix" id="fiche-prix"></div>
         <p class="fiche__economie" id="fiche-economie"></p>
         <div class="carte__actions fiche__actions" id="fiche-actions"></div>
-        <a class="bouton bouton--discuter" id="fiche-whatsapp" href="#" target="_blank" rel="noopener"><span class="bouton--discuter__icone" aria-hidden="true">💬</span> Discuter de cet article sur WhatsApp</a>
+        <a class="bouton bouton--discuter" id="fiche-whatsapp" data-wa="prix" href="#" target="_blank" rel="noopener"><span class="bouton--discuter__icone" aria-hidden="true">💬</span> Discuter de cet article sur WhatsApp</a>
         <button type="button" class="lien-partage" id="fiche-partager">🔗 Partager cet article</button>
         <div class="fiche__similaires" id="fiche-similaires"></div>
       </div>
@@ -250,13 +250,13 @@
       </label>
       <div class="panier__actions">
         <button type="button" class="bouton bouton--secondaire-clair" id="btn-vider-panier">Vider</button>
-        <a class="bouton bouton--whatsapp bouton--plein" id="btn-envoyer-panier" href="#" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
+        <a class="bouton bouton--whatsapp bouton--plein" id="btn-envoyer-panier" data-wa="commande" href="#" target="_blank" rel="noopener">💬 Envoyer sur WhatsApp</a>
       </div>
     </form>
   </dialog>
 
   <!-- Discussion WhatsApp, toujours à portée de main -->
-  <a class="flottant-wa" id="flottant-wa" href="#" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">
+  <a class="flottant-wa" id="flottant-wa" data-wa="question" href="#" target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp">
     <span class="flottant-wa__onde" aria-hidden="true"></span><span class="flottant-wa__onde flottant-wa__onde--2" aria-hidden="true"></span>
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.6 3 15.6c0 2.5.8 4.9 2.1 6.9L3.6 29l6.8-1.8c1.7.9 3.6 1.4 5.6 1.4 7.2 0 13-5.6 13-12.6S23.2 3 16 3zm0 23.2c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4 1.1 1.1-3.9-.3-.4c-1-1.6-1.6-3.5-1.6-5.4C5.7 10.1 10.3 5.6 16 5.6s10.3 4.5 10.3 10.1S21.7 26.2 16 26.2zm5.7-7.6c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.3-.7.3-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg>
   </a>
@@ -266,11 +266,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js?v=6"></script>
-  <script src="data/catalogue.js?v=6"></script>
-  <script src="assets/js/commun.js?v=6"></script>
-  <script src="assets/js/animations.js?v=6"></script>
-  <script src="assets/js/donnees.js?v=6"></script>
-  <script src="assets/js/app.js?v=6"></script>
+  <script src="assets/js/config.js?v=7"></script>
+  <script src="data/catalogue.js?v=7"></script>
+  <script src="assets/js/commun.js?v=7"></script>
+  <script src="assets/js/animations.js?v=7"></script>
+  <script src="assets/js/donnees.js?v=7"></script>
+  <script src="assets/js/app.js?v=7"></script>
 </body>
 </html>

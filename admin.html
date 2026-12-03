@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Tableau de bord</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
-  <link rel="stylesheet" href="assets/css/admin.css?v=5">
+  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/admin.css?v=7">
 </head>
 <body class="page-admin">
   <header class="entete entete--admin">
@@ -78,10 +78,36 @@
     </section>
 
     <nav class="onglets" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" class="onglet" aria-selected="false" data-onglet="demandes" id="onglet-demandes" hidden>📨 Demandes <span class="pastille" id="pastille-demandes" hidden></span></button>
       <button type="button" role="tab" class="onglet onglet--actif" aria-selected="true" data-onglet="articles">📦 Articles</button>
       <button type="button" role="tab" class="onglet" aria-selected="false" data-onglet="categories">🗂️ Catégories</button>
       <button type="button" role="tab" class="onglet" aria-selected="false" data-onglet="boutique">🏪 Boutique</button>
     </nav>
+
+    <section class="panneau" data-panneau="demandes" hidden>
+      <div class="panneau__entete">
+        <h2>Demandes reçues <span class="compteur" id="compteur-demandes"></span></h2>
+        <button type="button" class="bouton bouton--secondaire" id="btn-actualiser-demandes">↻ Actualiser</button>
+      </div>
+      <p class="aide">Chaque clic d'un client sur un bouton WhatsApp du site crée une demande. Sa <strong>référence</strong> (ex. C-7KP3Q2) figure à la fin du message WhatsApp que vous recevez : retrouvez-la ici, puis indiquez la suite (en discussion, vendue, annulée). Le site ne voit pas la conversation WhatsApp elle-même.</p>
+      <div class="stats stats--demandes">
+        <div class="stat stat--alerte"><span class="stat__valeur" id="stat-nouvelles">0</span><span class="stat__libelle">Nouvelles</span></div>
+        <div class="stat"><span class="stat__valeur" id="stat-en-cours">0</span><span class="stat__libelle">En discussion</span></div>
+        <div class="stat stat--ok"><span class="stat__valeur" id="stat-ventes-mois">0</span><span class="stat__libelle">Ventes ce mois</span></div>
+        <div class="stat stat--ok"><span class="stat__valeur" id="stat-ca-mois">0</span><span class="stat__libelle">Chiffre d'affaires du mois</span></div>
+      </div>
+      <div class="filtres-admin">
+        <input type="search" id="filtre-demandes" placeholder="Rechercher une référence, un client, un article…">
+        <select id="filtre-statut">
+          <option value="">Toutes les demandes</option>
+          <option value="nouvelle">🆕 Nouvelles</option>
+          <option value="en_cours">💬 En discussion</option>
+          <option value="vendue">✅ Vendues</option>
+          <option value="annulee">✖ Annulées</option>
+        </select>
+      </div>
+      <div class="liste-demandes" id="liste-demandes"></div>
+    </section>
 
     <section class="panneau" data-panneau="articles">
       <div class="panneau__entete">
@@ -180,6 +206,21 @@
     </form>
   </dialog>
 
+  <!-- Enregistrer une vente -->
+  <dialog id="dialog-vente" class="dialog">
+    <form id="form-vente" class="formulaire">
+      <h2>✅ Enregistrer la vente <span id="vente-code"></span></h2>
+      <p class="aide" id="vente-resume"></p>
+      <label>Montant réel de la vente (<span id="vente-devise">FCFA</span>)<input type="number" name="montant" min="0" step="1" inputmode="numeric" required></label>
+      <label>Note <small>(facultatif : nom du client, mode de paiement, livraison…)</small><textarea name="note" rows="2" maxlength="1000"></textarea></label>
+      <p class="erreur" id="erreur-vente" role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="bouton bouton--secondaire" data-fermer-vente>Annuler</button>
+        <button type="submit" class="bouton bouton--principal">Enregistrer la vente</button>
+      </div>
+    </form>
+  </dialog>
+
   <datalist id="unites">
     <option value="pièce"><option value="sac"><option value="barre"><option value="rouleau">
     <option value="carton"><option value="m²"><option value="m"><option value="kg"><option value="tonne">
@@ -188,10 +229,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js?v=5"></script>
-  <script src="data/catalogue.js?v=5"></script>
-  <script src="assets/js/commun.js?v=5"></script>
-  <script src="assets/js/donnees.js?v=5"></script>
-  <script src="assets/js/admin.js?v=5"></script>
+  <script src="assets/js/config.js?v=7"></script>
+  <script src="data/catalogue.js?v=7"></script>
+  <script src="assets/js/commun.js?v=7"></script>
+  <script src="assets/js/donnees.js?v=7"></script>
+  <script src="assets/js/admin.js?v=7"></script>
 </body>
 </html>

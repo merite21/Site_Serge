@@ -123,3 +123,54 @@ create policy "admins envoient des photos" on storage.objects for insert to auth
 drop policy if exists "admins suppriment des photos" on storage.objects;
 create policy "admins suppriment des photos" on storage.objects for delete to authenticated
   using (bucket_id = 'produits' and (select public.est_admin()));
+
+-- ---------- Demandes envoyées depuis le site (WhatsApp) ----------
+-- Chaque clic sur un bouton WhatsApp crée une demande avec une référence reprise dans le message.
+-- Les visiteurs peuvent seulement en CRÉER ; seuls les admins peuvent les lire et les suivre.
+
+create table if not exists public.demandes (
+  id            bigint generated always as identity primary key,
+  code          text not null unique check (code ~ '^[A-Z]-[A-Z0-9]{6}$'),
+  type          text not null check (type in ('prix', 'commande', 'rupture', 'question')),
+  statut        text not null default 'nouvelle' check (statut in ('nouvelle', 'en_cours', 'vendue', 'annulee')),
+  client        text not null default '' check (length(client) <= 120),
+  details       text not null default '' check (length(details) <= 500),
+  articles      jsonb not null default '[]'::jsonb
+                check (jsonb_typeof(articles) = 'array' and jsonb_array_length(articles) <= 100 and pg_column_size(articles) < 30000),
+  total_estime  integer check (total_estime >= 0),
+  montant_vente integer check (montant_vente >= 0),
+  note          text not null default '' check (length(note) <= 1000),
+  vendue_le     timestamptz,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
+alter table public.demandes add column if not exists vendue_le timestamptz;
+create index if not exists demandes_date_idx on public.demandes (created_at desc);
+
+-- À la création : date et statut imposés par la base, quoi qu'envoie le navigateur.
+create or replace function public.demandes_creation() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  new.created_at := now();
+  new.updated_at := now();
+  return new;
+end $$;
+
+drop trigger if exists demandes_creation on public.demandes;
+create trigger demandes_creation before insert on public.demandes for each row execute function public.demandes_creation();
+drop trigger if exists demandes_maj on public.demandes;
+create trigger demandes_maj before update on public.demandes for each row execute function public.maj_updated_at();
+
+alter table public.demandes enable row level security;
+
+drop policy if exists "visiteurs créent" on public.demandes;
+create policy "visiteurs créent" on public.demandes for insert to anon, authenticated
+  with check (statut = 'nouvelle' and montant_vente is null and vendue_le is null and note = '');
+drop policy if exists "admins lisent" on public.demandes;
+create policy "admins lisent" on public.demandes for select to authenticated using ((select public.est_admin()));
+drop policy if exists "admins suivent" on public.demandes;
+create policy "admins suivent" on public.demandes for update to authenticated
+  using ((select public.est_admin())) with check ((select public.est_admin()));
+drop policy if exists "admins suppriment" on public.demandes;
+create policy "admins suppriment" on public.demandes for delete to authenticated using ((select public.est_admin()));

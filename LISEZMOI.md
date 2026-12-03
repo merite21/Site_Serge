@@ -57,6 +57,17 @@ Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/co
 
 ## Tableau de bord (`admin.html`)
 
+- **Onglet Demandes** (mode base de données) : chaque clic d'un client sur un bouton WhatsApp du site
+  (demande de prix, commande, article en rupture, question) crée une demande avec une **référence**
+  (ex. `C-7KP3Q2`, C = commande, P = prix, R = rupture, Q = question). Cette référence est ajoutée à la
+  fin du message WhatsApp : en la recherchant ici, le propriétaire retrouve les articles, quantités,
+  total estimé et nom du client. Il indique ensuite la suite : *En discussion*, **Vendue** (avec le
+  montant réel et une note), ou *Annulée*. Résumé : nouvelles demandes, en discussion, ventes et
+  chiffre d'affaires du mois. La liste se met à jour toute seule (toutes les 30 secondes, avec un
+  signal sonore à l'arrivée d'une demande).
+  Limite : le site sait qu'un client a ouvert WhatsApp avec ce message, pas ce qui s'est dit ensuite
+  ni s'il a payé. La vente est confirmée par le propriétaire, d'un clic.
+
 - **Résumé** : nombre d'articles, de catégories, d'articles en rupture et d'articles sans prix de gros.
 - **Onglet Articles** : les prix (détail, gros, quantité minimum) et la disponibilité se modifient directement
   dans le tableau. « + Nouvel article » ouvre la fiche complète : nom, catégorie, description, unité, prix, photo.

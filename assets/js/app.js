@@ -69,6 +69,54 @@
       lienProduit(p);
   }
 
+  const messageRupture = (p) => "Bonjour 👋, quand aurez-vous à nouveau : *" + p.nom + "* ?\n" + lienProduit(p);
+  const messageRecherche = (texte) => "Bonjour 👋, je cherche : *" + texte + "*\nMerci de me communiquer sa disponibilité et le prix réel auquel vous pouvez me le faire.";
+  const MESSAGE_QUESTION = "Bonjour 👋, j'ai une question sur vos articles et vos prix.";
+
+  /*
+   * Suivi des demandes : au clic sur un lien WhatsApp (data-wa), on crée une demande dans la base
+   * (visible dans le tableau de bord) et on ajoute sa référence au message, pour que la boutique
+   * fasse le lien entre le message reçu et la demande.
+   */
+  function preparerDemande(lien) {
+    const type = lien.dataset.wa;
+    let message, articles = [], total = null, client = "", details = "";
+    if (type === "commande") {
+      const lignes = lignesPanier();
+      if (!lignes.length) return null;
+      message = messagePanier();
+      articles = lignes.map(({ p, q }) => ({ id: p.id, nom: p.nom, unite: p.unite, quantite: q, prix_unitaire: prixUnitaire(p, q), gros: grosApplique(p, q) }));
+      total = totalPanier();
+      client = el.panierClient.value.trim();
+    } else if (type === "prix" || type === "rupture") {
+      const p = produitParId[lien.dataset.id] || ficheOuverte;
+      if (!p) return null;
+      message = type === "prix" ? messageDiscussion(p) : messageRupture(p);
+      const q = panier[p.id] || null;
+      articles = [{ id: p.id, nom: p.nom, unite: p.unite, quantite: q, prix_unitaire: p.prixDetail, prix_gros: aPrixGros(p) ? p.prixGros : null }];
+    } else {
+      const recherche = lien.dataset.recherche;
+      message = recherche ? messageRecherche(recherche) : MESSAGE_QUESTION;
+      details = recherche ? "Recherche : " + recherche : "";
+    }
+    const D = window.Donnees;
+    if (D && D.enLigne) {
+      const code = D.nouveauCode(type);
+      message += "\n\nRéf. : " + code;
+      D.enregistrerDemande({ code, type, client: client.slice(0, 120), details: details.slice(0, 500), articles, total_estime: total });
+      if (type !== "question") setTimeout(() => toast("Référence de votre demande : " + code), 300);
+    }
+    return message;
+  }
+
+  // En phase de capture : le lien est mis à jour avant que le navigateur ne l'ouvre.
+  document.addEventListener("click", (e) => {
+    const lien = e.target.closest("a[data-wa]");
+    if (!lien || !boutique) return;
+    const message = preparerDemande(lien);
+    if (message) lien.href = lienWhatsApp(message);
+  }, true);
+
   function visuel(p, classe) {
     const cat = categorieParId[p.categorie] || {};
     return p.image
@@ -114,7 +162,7 @@
     el.piedContact.innerHTML = [
       boutique.adresse && "📍 " + echapper(boutique.adresse),
       boutique.telephone && '📞 <a href="' + tel + '">' + echapper(boutique.telephone) + "</a>",
-      boutique.whatsapp && '💬 <a href="' + echapper(bonjour) + '" target="_blank" rel="noopener">WhatsApp</a>',
+      boutique.whatsapp && '💬 <a href="' + echapper(bonjour) + '" data-wa="question" target="_blank" rel="noopener">WhatsApp</a>',
       boutique.horaires && "🕒 " + echapper(boutique.horaires),
     ].filter(Boolean).join("<br>");
     if (boutique.miseAJour) {
@@ -202,7 +250,7 @@
       boutique.adresse && ["📍", "Adresse", echapper(boutique.adresse) + '<br><a href="' + echapper(lienCarte()) + '" target="_blank" rel="noopener">Voir l\'itinéraire →</a>'],
       ["🕒", "Horaires", boutique.horaires ? echapper(boutique.horaires) : "Appelez-nous pour connaître nos horaires."],
       boutique.telephone && ["📞", "Téléphone", '<a href="' + tel + '">' + echapper(boutique.telephone) + "</a>"],
-      boutique.whatsapp && ["💬", "WhatsApp", '<a href="' + echapper(lienWhatsApp("Bonjour 👋, j'ai une question.")) + '" target="_blank" rel="noopener">Écrire à la boutique →</a>'],
+      boutique.whatsapp && ["💬", "WhatsApp", '<a href="' + echapper(lienWhatsApp("Bonjour 👋, j'ai une question.")) + '" data-wa="question" target="_blank" rel="noopener">Écrire à la boutique →</a>'],
     ].filter(Boolean);
     $("infos").innerHTML = infos.map(([i, t, v]) =>
       '<li class="info"><span class="info__icone" aria-hidden="true">' + i + '</span><div><strong>' + t + "</strong><p>" + v + "</p></div></li>").join("");
@@ -307,8 +355,8 @@
     if (!liste.length) {
       el.catalogue.innerHTML =
         '<div class="vide"><p>Aucun article ne correspond à votre recherche.</p>' +
-        '<a class="bouton bouton--whatsapp" target="_blank" rel="noopener" href="' +
-        echapper(lienWhatsApp("Bonjour 👋, je cherche : " + etat.recherche + "\nMerci de me communiquer sa disponibilité et le prix réel auquel vous pouvez me le faire.")) +
+        '<a class="bouton bouton--whatsapp" target="_blank" rel="noopener" data-wa="question" data-recherche="' + echapper(etat.recherche) + '" href="' +
+        echapper(lienWhatsApp(messageRecherche(etat.recherche))) +
         '">Demander sur WhatsApp</a></div>';
       return;
     }
@@ -424,8 +472,8 @@
       ? '<button type="button" class="bouton bouton--savoir" data-fiche="' + echapper(p.id) + '">En savoir plus</button>'
       : "";
     if (p.disponible === false) {
-      return '<a class="bouton bouton--secondaire-clair bouton--plein" href="' +
-        echapper(lienWhatsApp("Bonjour 👋, quand aurez-vous à nouveau : *" + p.nom + "* ?\n" + lienProduit(p))) +
+      return '<a class="bouton bouton--secondaire-clair bouton--plein" data-wa="rupture" data-id="' + echapper(p.id) + '" href="' +
+        echapper(lienWhatsApp(messageRupture(p))) +
         '" target="_blank" rel="noopener">🔔 Me prévenir</a>' + plus;
     }
     const q = panier[p.id];

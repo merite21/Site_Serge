@@ -170,6 +170,177 @@
     el.enteteBoutique.textContent = data.boutique.nom || "Gestion du catalogue";
   }
 
+  /* ---------- Demandes reçues (mode en ligne) ---------- */
+
+  let demandes = [];
+  let suiviDemandes = null;
+  const TYPES = { prix: "💬 Demande de prix", commande: "🛒 Commande", rupture: "🔔 Article en rupture", question: "❓ Question" };
+  const STATUTS = { nouvelle: "🆕 Nouvelle", en_cours: "💬 En discussion", vendue: "✅ Vendue", annulee: "✖ Annulée" };
+  const prix = (v) => window.Commun.formatPrix(v, data?.boutique?.devise);
+
+  function quand(iso) {
+    const d = new Date(iso);
+    const minutes = Math.round((Date.now() - d) / 60000);
+    const relatif = minutes < 1 ? "à l'instant" : minutes < 60 ? "il y a " + minutes + " min"
+      : minutes < 1440 ? "il y a " + Math.round(minutes / 60) + " h" : "il y a " + Math.round(minutes / 1440) + " j";
+    return relatif + " · " + d.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
+  async function chargerDemandes(silencieux) {
+    try {
+      const connues = new Set(demandes.map((d) => d.id));
+      const liste = await ecriture.demandes();
+      const arrivees = connues.size ? liste.filter((d) => !connues.has(d.id)) : [];
+      demandes = liste;
+      afficherDemandes();
+      if (arrivees.length) {
+        toast("📨 " + arrivees.length + " nouvelle" + (arrivees.length > 1 ? "s demandes" : " demande") + " : " + arrivees.map((d) => d.code).join(", "));
+        signalSonore();
+      }
+    } catch (err) {
+      if (!silencieux) toast("⚠️ Demandes : " + err.message, true);
+    }
+  }
+
+  // Petit « ding » quand une demande arrive (si le navigateur l'autorise).
+  function signalSonore() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.15, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+      o.start(); o.stop(ctx.currentTime + 0.5);
+    } catch { /* son indisponible */ }
+  }
+
+  function afficherDemandes() {
+    const debutMois = new Date(); debutMois.setDate(1); debutMois.setHours(0, 0, 0, 0);
+    const compte = (statut) => demandes.filter((d) => d.statut === statut).length;
+    const ventesMois = demandes.filter((d) => d.statut === "vendue" && d.vendue_le && new Date(d.vendue_le) >= debutMois);
+    $("stat-nouvelles").textContent = compte("nouvelle");
+    $("stat-en-cours").textContent = compte("en_cours");
+    $("stat-ventes-mois").textContent = ventesMois.length;
+    $("stat-ca-mois").textContent = prix(ventesMois.reduce((t, d) => t + (d.montant_vente || 0), 0));
+    $("compteur-demandes").textContent = "(" + demandes.length + ")";
+    const nouvelles = compte("nouvelle");
+    $("pastille-demandes").hidden = !nouvelles;
+    $("pastille-demandes").textContent = nouvelles;
+    document.title = (nouvelles ? "(" + nouvelles + ") " : "") + "Tableau de bord";
+
+    const termes = normaliser($("filtre-demandes").value).split(/\s+/).filter(Boolean);
+    const statut = $("filtre-statut").value;
+    const liste = demandes.filter((d) =>
+      (!statut || d.statut === statut) &&
+      termes.every((t) => normaliser([d.code, d.client, d.details, d.note, ...(d.articles || []).map((a) => a.nom)].join(" ")).includes(t)));
+
+    $("liste-demandes").innerHTML = liste.length ? liste.map((d) => {
+      const articles = (d.articles || []).map((a) =>
+        "<li>" + (a.quantite ? "<strong>" + echapper(a.quantite) + " ×</strong> " : "") + echapper(a.nom) +
+        (a.prix_unitaire != null ? ' <span class="aide">— ' + prix(a.prix_unitaire) + (a.gros ? " (gros)" : "") +
+          (a.quantite ? " = " + prix(a.prix_unitaire * a.quantite) : "") + "</span>" : "") + "</li>").join("");
+      const actions = {
+        nouvelle: [["en_cours", "💬 En discussion"], ["vendre", "✅ Vendue…"], ["annulee", "✖ Annuler"]],
+        en_cours: [["vendre", "✅ Vendue…"], ["annulee", "✖ Annuler"]],
+        vendue: [["vendre", "✏️ Modifier la vente"], ["en_cours", "↩ Annuler la vente"]],
+        annulee: [["en_cours", "↩ Rouvrir"]],
+      }[d.statut] || [];
+      return '<article class="demande demande--' + d.statut + '" data-demande="' + d.id + '">' +
+        '<div class="demande__entete">' +
+          '<span class="demande__code">' + echapper(d.code) + "</span>" +
+          '<span class="demande__type">' + (TYPES[d.type] || d.type) + "</span>" +
+          '<span class="demande__statut statut--' + d.statut + '">' + STATUTS[d.statut] + "</span>" +
+          '<span class="demande__date">' + quand(d.created_at) + "</span>" +
+        "</div>" +
+        (d.client ? '<p class="demande__client">👤 ' + echapper(d.client) + "</p>" : "") +
+        (d.details ? '<p class="aide">' + echapper(d.details) + "</p>" : "") +
+        (articles ? '<ul class="demande__articles">' + articles + "</ul>" : "") +
+        (d.total_estime != null ? '<p class="demande__total">Total estimé : <strong>' + prix(d.total_estime) + "</strong></p>" : "") +
+        (d.statut === "vendue" ? '<p class="demande__vente">✅ Vendu <strong>' + prix(d.montant_vente) + "</strong>" +
+          (d.vendue_le ? " le " + new Date(d.vendue_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "") + "</p>" : "") +
+        (d.note ? '<p class="demande__note">📝 ' + echapper(d.note) + "</p>" : "") +
+        '<div class="demande__actions">' +
+          actions.map(([a, l]) => '<button type="button" class="bouton-mini bouton-mini--texte" data-action-demande="' + a + '">' + l + "</button>").join("") +
+          '<button type="button" class="bouton-mini bouton-mini--texte" data-action-demande="note">📝 Note</button>' +
+          '<button type="button" class="bouton-mini bouton-mini--danger" data-action-demande="supprimer" aria-label="Supprimer la demande">🗑</button>' +
+        "</div>" +
+      "</article>";
+    }).join("") : '<p class="aide centre">' + (demandes.length ? "Aucune demande ne correspond." : "Aucune demande pour l'instant. Elles apparaîtront ici dès qu'un client utilisera un bouton WhatsApp du site.") + "</p>";
+  }
+
+  async function modifierDemande(d, champs, message) {
+    Object.assign(d, champs);
+    afficherDemandes();
+    try {
+      await ecriture.modifierDemande(d.id, champs);
+      if (message) toast(message);
+    } catch (err) {
+      toast("⚠️ Non enregistré : " + err.message, true);
+      chargerDemandes(true);
+    }
+  }
+
+  let demandeEnVente = null;
+  function ouvrirVente(d) {
+    demandeEnVente = d;
+    const f = $("form-vente").elements;
+    $("vente-code").textContent = d.code;
+    $("vente-devise").textContent = data.boutique.devise || "FCFA";
+    $("vente-resume").textContent = (d.articles || []).map((a) => (a.quantite ? a.quantite + " × " : "") + a.nom).join(", ") || TYPES[d.type];
+    const estime = d.total_estime ?? (d.articles || []).reduce((t, a) => t + (a.prix_unitaire || 0) * (a.quantite || 1), 0);
+    f.montant.value = d.montant_vente ?? (estime || "");
+    f.note.value = d.note || "";
+    $("erreur-vente").textContent = "";
+    $("dialog-vente").showModal();
+    f.montant.focus();
+  }
+
+  $("form-vente").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target.elements;
+    const montant = nombreOuNull(f.montant.value);
+    if (montant === null) { $("erreur-vente").textContent = "Indiquez le montant de la vente."; return; }
+    const d = demandeEnVente;
+    $("dialog-vente").close();
+    await modifierDemande(d, {
+      statut: "vendue", montant_vente: montant, note: f.note.value.trim(),
+      vendue_le: d.statut === "vendue" && d.vendue_le ? d.vendue_le : new Date().toISOString(),
+    }, "✅ Vente " + d.code + " enregistrée");
+  });
+  document.querySelector("[data-fermer-vente]").addEventListener("click", () => $("dialog-vente").close());
+
+  $("liste-demandes").addEventListener("click", async (e) => {
+    const bouton = e.target.closest("[data-action-demande]");
+    if (!bouton) return;
+    const d = demandes.find((x) => String(x.id) === bouton.closest("[data-demande]").dataset.demande);
+    if (!d) return;
+    const action = bouton.dataset.actionDemande;
+    if (action === "vendre") ouvrirVente(d);
+    else if (action === "en_cours") modifierDemande(d, { statut: "en_cours", montant_vente: null, vendue_le: null }, d.code + " : en discussion");
+    else if (action === "annulee") modifierDemande(d, { statut: "annulee" }, d.code + " annulée");
+    else if (action === "note") {
+      const note = prompt("Note sur la demande " + d.code + " :", d.note || "");
+      if (note !== null) modifierDemande(d, { note: note.trim().slice(0, 1000) }, "Note enregistrée");
+    } else if (action === "supprimer" && confirm("Supprimer définitivement la demande " + d.code + " ?")) {
+      demandes = demandes.filter((x) => x !== d);
+      afficherDemandes();
+      try { await ecriture.supprimerDemande(d.id); toast("Demande supprimée"); }
+      catch (err) { toast("⚠️ " + err.message, true); chargerDemandes(true); }
+    }
+  });
+
+  $("filtre-demandes").addEventListener("input", afficherDemandes);
+  $("filtre-statut").addEventListener("change", afficherDemandes);
+  $("btn-actualiser-demandes").addEventListener("click", () => chargerDemandes(false));
+
+  function demarrerSuiviDemandes() {
+    $("onglet-demandes").hidden = false;
+    document.querySelector('[data-onglet="demandes"]').click();
+    chargerDemandes(false);
+    clearInterval(suiviDemandes);
+    suiviDemandes = setInterval(() => chargerDemandes(true), 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && data) chargerDemandes(true); });
+  }
+
   /* ---------- Boutique ---------- */
 
   function afficherBoutique() {
@@ -580,6 +751,8 @@
     data = null;
     el.deconnexion.hidden = true;
     btnMdp.hidden = true;
+    clearInterval(suiviDemandes);
+    demandes = [];
     afficherEcran("connexion");
   });
 
@@ -621,6 +794,7 @@
       toutAfficher();
       indicateur(0);
       afficherEcran("admin");
+      demarrerSuiviDemandes();
     } catch (err) {
       afficherMessage("⚠️ Connexion à la base impossible : " + err.message + ". Vérifiez votre connexion internet puis rechargez la page. " +
         "Si le problème persiste, ouvrez supabase.com : le projet est peut-être en pause (il suffit alors de cliquer sur « Restore »).");

@@ -151,3 +151,39 @@
 @keyframes admin-dialogue { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes admin-fondu { from { opacity: 0; } to { opacity: 1; } }
 .formulaire__large { grid-column: 1 / -1; }
+
+/* ---------- Demandes reçues ---------- */
+.pastille {
+  display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 4px;
+  border-radius: 999px; background: var(--danger); color: #fff; font-size: .75rem; font-weight: 800;
+}
+.stats--demandes { margin: 12px 0; }
+.stat--ok .stat__valeur { color: var(--primaire); }
+.liste-demandes { display: grid; gap: 12px; margin-top: 12px; }
+.demande {
+  border: 1px solid var(--bordure); border-left: 5px solid var(--bordure); border-radius: 14px; padding: 14px 16px;
+  background: var(--surface); display: grid; gap: 6px;
+}
+.demande--nouvelle { border-left-color: var(--danger); background: #fffaf7; }
+.demande--en_cours { border-left-color: var(--ciel-vif); }
+.demande--vendue { border-left-color: var(--primaire); background: #f4faff; }
+.demande--annulee { opacity: .65; }
+.demande__entete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.demande__code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; }
+.demande__type { font-weight: 600; }
+.demande__date { margin-left: auto; color: var(--texte-doux); font-size: .82rem; }
+.demande__statut { padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--fond); }
+.statut--nouvelle { background: #fde8e8; color: var(--danger); }
+.statut--en_cours { background: var(--primaire-clair); color: var(--primaire-fonce); }
+.statut--vendue { background: var(--primaire); color: #fff; }
+.demande__articles { margin: 0; padding-left: 18px; font-size: .93rem; }
+.demande__total, .demande__client { font-size: .93rem; }
+.demande__vente { color: var(--primaire-fonce); font-size: .95rem; }
+.demande__note { font-size: .9rem; background: var(--gros-fond); padding: 6px 10px; border-radius: 8px; }
+.demande__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.bouton-mini--texte { width: auto; padding: 0 10px; font-size: .85rem; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .demande { animation: admin-monter .4s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .pastille { animation: admin-pulse 1.8s ease-in-out infinite; }
+}
+@keyframes admin-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
