@@ -211,7 +211,7 @@
 
   function afficherAccueil() {
     const max = Math.max(0, ...produits.map(economie));
-    const chiffres = [[$("chiffre-articles"), produits.length], [$("chiffre-rayons"), categories.length], [$("chiffre-economie"), max]];
+    const chiffres = [[$("chiffre-economie"), max]];
     if (Anim.compteurs) Anim.compteurs(chiffres);
     else chiffres.forEach(([elt, v]) => { elt.textContent = v; });
 
@@ -233,7 +233,7 @@
       return '<button type="button" class="rayon" data-rayon="' + echapper(c.id) + '" style="--i:' + i + '" data-reveler>' +
         '<span class="rayon__icone" aria-hidden="true">' + echapper(c.icone || "📦") + "</span>" +
         '<span class="rayon__nom">' + echapper(c.nom) + "</span>" +
-        '<span class="rayon__nb">' + compte[c.id] + " article" + (compte[c.id] > 1 ? "s" : "") + "</span>" +
+        '<span class="rayon__nb">Voir les articles</span>' +
         '<span class="rayon__images" aria-hidden="true">' + images.map((p) => '<img src="' + echapper(p.image) + '" alt="" loading="lazy">').join("") + "</span>" +
         '<span class="rayon__fleche" aria-hidden="true">→</span>' +
       "</button>";
@@ -267,7 +267,7 @@
     const liste = noms.length > 3 ? noms.slice(0, 3).join(", ") + "…" : noms.join(", ");
     const atouts = [
       ["🏷️", "Gros et détail", "Particulier ou professionnel : chaque article affiche son prix de détail et son prix de gros."],
-      ["🧰", categories.length + " rayons", (liste.charAt(0).toUpperCase() + liste.slice(1)) + " Un seul fournisseur pour la maison et le chantier."],
+      ["🧰", "Tout en un seul endroit", (liste.charAt(0).toUpperCase() + liste.slice(1)) + " Un seul fournisseur pour la maison et le chantier."],
       ["💬", "Réponse directe", "Vous discutez directement avec la boutique sur WhatsApp, sans intermédiaire."],
       ["📍", "Une vraie boutique", "Venez voir les articles sur place" + (boutique.adresse ? " : " + boutique.adresse : "") + "."],
     ];
@@ -332,7 +332,7 @@
     const puce = (id, libelle, nb) =>
       '<button type="button" class="puce' + (etat.categorie === id ? " puce--active" : "") +
       '" data-cat="' + echapper(id) + '" aria-pressed="' + (etat.categorie === id) + '">' +
-      libelle + ' <span class="puce__nb">' + nb + "</span></button>";
+      libelle + "</button>";
 
     el.categories.innerHTML =
       puce("", "Tout", produits.length) +
@@ -386,8 +386,8 @@
 
   function afficherCatalogue() {
     const liste = produitsFiltres();
-    el.resultat.textContent = liste.length
-      ? liste.length + " article" + (liste.length > 1 ? "s" : "") + (etat.categorie ? " dans « " + (categorieParId[etat.categorie] || {}).nom + " »" : "")
+    el.resultat.textContent = liste.length && etat.categorie
+      ? "Rayon « " + (categorieParId[etat.categorie] || {}).nom + " »"
       : "";
 
     if (!liste.length) {
