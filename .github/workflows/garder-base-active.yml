@@ -1,0 +1,37 @@
+# Garde la base Supabase éveillée : la version gratuite se met en pause
+# après 7 jours sans activité. Ce travail lit la boutique tous les 3 jours.
+# Remarque : GitHub suspend les tâches programmées d'un dépôt public resté
+# 60 jours sans modification ; il prévient par e-mail, et un clic sur
+# « Enable workflow » (onglet Actions) les relance.
+name: Garder la base active
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"   # tous les 3 jours vers 7 h (heure du Bénin)
+  workflow_dispatch:          # lancement à la main depuis l'onglet Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: assets/js/config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Lire la base (adresse et clé publique de config.js)
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' assets/js/config.js | head -1)
+          CLE=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' assets/js/config.js | head -1)
+          test -n "$URL" && test -n "$CLE" || { echo "config.js sans base de données"; exit 1; }
+          for essai in 1 2 3; do
+            CODE=$(curl -s -o reponse.json -w '%{http_code}' -H "apikey: $CLE" "$URL/rest/v1/boutique?select=nom&id=eq.1")
+            echo "Essai $essai : HTTP $CODE $(cat reponse.json)"
+            [ "$CODE" = 200 ] && exit 0
+            sleep 30
+          done
+          echo "La base ne répond pas : vérifier sur supabase.com qu'elle n'est pas en pause."
+          exit 1
