@@ -1,0 +1,4 @@
+# Dossiers et fichiers internes : jamais servis en ligne.
+/supabase/*   /404.html   404!
+/outils/*     /404.html   404!
+/LISEZMOI.md  /404.html   404!
