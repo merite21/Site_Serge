@@ -122,6 +122,11 @@
       const sb = await client();
       await sb.auth.signOut();
     },
+    async changerMotDePasse(nouveau) {
+      const sb = await client();
+      const { error } = await sb.auth.updateUser({ password: nouveau });
+      if (error) throw new Error(error.message);
+    },
     async estAdmin() {
       const sb = await client();
       return verifier(await sb.rpc("est_admin")) === true;

@@ -558,10 +558,28 @@
     }
   });
 
+  const dialogMdp = $("dialog-mdp"), formMdp = $("form-mdp"), btnMdp = $("btn-mot-de-passe");
+  btnMdp.addEventListener("click", () => { formMdp.reset(); $("erreur-mdp").textContent = ""; dialogMdp.showModal(); });
+  dialogMdp.querySelector("[data-fermer-mdp]").addEventListener("click", () => dialogMdp.close());
+  formMdp.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { mdp1, mdp2 } = formMdp.elements;
+    if (mdp1.value.length < 10) { $("erreur-mdp").textContent = "10 caractères minimum."; return; }
+    if (mdp1.value !== mdp2.value) { $("erreur-mdp").textContent = "Les deux mots de passe ne sont pas identiques."; return; }
+    try {
+      await auth.changerMotDePasse(mdp1.value);
+      dialogMdp.close();
+      toast("Mot de passe changé ✔");
+    } catch (err) {
+      $("erreur-mdp").textContent = "Impossible : " + err.message;
+    }
+  });
+
   el.deconnexion.addEventListener("click", async () => {
     await auth.deconnexion();
     data = null;
     el.deconnexion.hidden = true;
+    btnMdp.hidden = true;
     afficherEcran("connexion");
   });
 
@@ -598,6 +616,7 @@
       }
       el.utilisateur.textContent = session.user.email;
       el.deconnexion.hidden = false;
+      $("btn-mot-de-passe").hidden = false;
       data = await window.Donnees.charger();
       toutAfficher();
       indicateur(0);

@@ -53,7 +53,8 @@ Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/co
 
 > ✅ **En place depuis le 2 décembre 2026** : projet Supabase `site-serge` (`sdsayxjktmnkqfiueneo`,
 > région Paris, formule gratuite). Base installée, 23 articles chargés, inscriptions libres désactivées,
-> `assets/js/config.js` rempli. Il reste seulement l'étape 4 : créer le compte du propriétaire.
+> `assets/js/config.js` rempli. Compte administrateur du propriétaire créé ; il peut changer son mot de
+> passe depuis le tableau de bord (bouton « 🔑 Mot de passe »).
 >
 > Un projet gratuit **se met en pause après 7 jours sans visite**. La vitrine continue alors d'afficher
 > `data/catalogue.js`, mais le tableau de bord ne se connecte plus : il suffit d'ouvrir le projet sur

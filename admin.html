@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Tableau de bord</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
-  <link rel="stylesheet" href="assets/css/style.css?v=4">
-  <link rel="stylesheet" href="assets/css/admin.css?v=4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5">
+  <link rel="stylesheet" href="assets/css/admin.css?v=5">
 </head>
 <body class="page-admin">
   <header class="entete entete--admin">
@@ -18,6 +18,7 @@
       </div>
       <div class="entete__actions">
         <a class="bouton bouton--clair" href="index.html" target="_blank">👁️ Voir le site</a>
+        <button type="button" class="bouton bouton--clair" id="btn-mot-de-passe" hidden>🔑 Mot de passe</button>
         <button type="button" class="bouton bouton--clair" id="btn-deconnexion" hidden>Déconnexion</button>
       </div>
     </div>
@@ -163,6 +164,20 @@
     </form>
   </dialog>
 
+  <!-- Changement du mot de passe administrateur -->
+  <dialog id="dialog-mdp" class="dialog">
+    <form id="form-mdp" class="formulaire">
+      <h2>🔑 Changer mon mot de passe</h2>
+      <label>Nouveau mot de passe <small>(10 caractères minimum)</small><input type="password" name="mdp1" autocomplete="new-password" minlength="10" required></label>
+      <label>Confirmer le mot de passe<input type="password" name="mdp2" autocomplete="new-password" minlength="10" required></label>
+      <p class="erreur" id="erreur-mdp" role="alert"></p>
+      <div class="dialog__actions">
+        <button type="button" class="bouton bouton--secondaire" data-fermer-mdp>Annuler</button>
+        <button type="submit" class="bouton bouton--principal">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
   <datalist id="unites">
     <option value="pièce"><option value="sac"><option value="barre"><option value="rouleau">
     <option value="carton"><option value="m²"><option value="m"><option value="kg"><option value="tonne">
@@ -171,10 +186,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js?v=4"></script>
-  <script src="data/catalogue.js?v=4"></script>
-  <script src="assets/js/commun.js?v=4"></script>
-  <script src="assets/js/donnees.js?v=4"></script>
-  <script src="assets/js/admin.js?v=4"></script>
+  <script src="assets/js/config.js?v=5"></script>
+  <script src="data/catalogue.js?v=5"></script>
+  <script src="assets/js/commun.js?v=5"></script>
+  <script src="assets/js/donnees.js?v=5"></script>
+  <script src="assets/js/admin.js?v=5"></script>
 </body>
 </html>

@@ -13,8 +13,8 @@ window.CATALOGUE = {
   "boutique": {
     "nom": "Ets Serge & Fils",
     "slogan": "Électroménager, matériaux de construction et électricité — vente en gros et en détail",
-    "whatsapp": "22900000000",
-    "telephone": "+229 00 00 00 00",
+    "whatsapp": "2290155258645",
+    "telephone": "+229 01 55 25 86 45",
     "adresse": "Cotonou, Bénin",
     "devise": "FCFA",
     "miseAJour": "2026-09-23"
