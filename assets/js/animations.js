@@ -78,6 +78,47 @@
     });
   }
 
+  // Blocs des sections (titres, rayons, étapes, atouts, questions) : apparition au défilement.
+  let observateurBlocs = null;
+  if (actif && "IntersectionObserver" in window) {
+    observateurBlocs = new IntersectionObserver((entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add("visible");
+        observateurBlocs.unobserve(e.target);
+      }
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
+  }
+  function revelerBlocs(racine) {
+    racine.querySelectorAll("[data-reveler]").forEach((el) => {
+      if (observateurBlocs) observateurBlocs.observe(el); else el.classList.add("visible");
+    });
+  }
+
+  /* ---------- Chiffres de l'accueil qui défilent quand ils apparaissent ---------- */
+
+  function compteurs(liste) {
+    const lancer = ([el, fin]) => {
+      if (!actif) { el.textContent = fin; return; }
+      const t0 = performance.now(), duree = 1600;
+      const etape = (t) => {
+        const p = Math.min(1, (t - t0) / duree);
+        el.textContent = Math.round(fin * (1 - Math.pow(1 - p, 4)));
+        if (p < 1) requestAnimationFrame(etape);
+      };
+      requestAnimationFrame(etape);
+    };
+    if (!actif || !("IntersectionObserver" in window)) { liste.forEach(lancer); return; }
+    const io = new IntersectionObserver((entrees) => {
+      for (const e of entrees) {
+        if (!e.isIntersecting) continue;
+        lancer(liste.find(([el]) => el === e.target));
+        io.unobserve(e.target);
+      }
+    });
+    liste.forEach(([el]) => io.observe(el));
+  }
+
   /* ---------- Catégories qui glissent à l'arrivée ---------- */
 
   function puces(nav) {
@@ -242,5 +283,5 @@
     el.classList.add("change");
   }
 
-  window.Animations = { actif, lettres, particules, reveler, puces, voler, confettis, compter, rebondir };
+  window.Animations = { actif, lettres, particules, reveler, revelerBlocs, compteurs, puces, voler, confettis, compter, rebondir };
 })();

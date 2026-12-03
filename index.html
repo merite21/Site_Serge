@@ -10,31 +10,54 @@
   <meta property="og:description" content="Électroménager, ciment, électricité et plus. Vente en gros et en détail.">
   <meta name="theme-color" content="#d8ecf7">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏪</text></svg>">
-  <link rel="stylesheet" href="assets/css/style.css?v=5">
-  <link rel="stylesheet" href="assets/css/animations.css?v=5">
+  <link rel="stylesheet" href="assets/css/style.css?v=6">
+  <link rel="stylesheet" href="assets/css/animations.css?v=6">
+  <link rel="stylesheet" href="assets/css/sections.css?v=6">
 </head>
 <body>
+  <a class="aller-contenu" href="#catalogue-section">Aller au catalogue</a>
   <div class="progression" id="progression" aria-hidden="true"></div>
 
-  <header class="entete">
+  <!-- ===== Menu ===== -->
+  <nav class="navigation" id="navigation" aria-label="Menu principal">
+    <div class="conteneur navigation__contenu">
+      <a class="logo" href="#accueil"><span class="logo__icone" aria-hidden="true">🏪</span><span id="logo-nom">Catalogue</span></a>
+      <ul class="menu" id="menu">
+        <li><a href="#rayons">Rayons</a></li>
+        <li><a href="#catalogue-section">Catalogue</a></li>
+        <li><a href="#commander">Commander</a></li>
+        <li><a href="#apropos">À propos</a></li>
+        <li><a href="#faq">Questions</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a class="bouton bouton--whatsapp navigation__wa" id="lien-whatsapp" href="#" target="_blank" rel="noopener"><span aria-hidden="true">💬</span><span class="navigation__wa-texte"> WhatsApp</span></a>
+      <button type="button" class="menu-burger" id="btn-menu" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- ===== Accueil ===== -->
+  <header class="entete" id="accueil">
     <div class="entete__decor" aria-hidden="true">
       <span class="bulle bulle--1"></span><span class="bulle bulle--2"></span><span class="bulle bulle--3"></span>
       <span class="bulle bulle--4"></span><span class="bulle bulle--5"></span>
       <div class="particules" id="particules"></div>
     </div>
-    <div class="conteneur entete__contenu">
-      <div>
+    <div class="conteneur entete__grille">
+      <div class="entete__texte">
+        <p class="entete__surtitre" id="entete-surtitre">Vente en gros et en détail</p>
         <h1 class="entete__nom" id="boutique-nom">Catalogue</h1>
         <p class="entete__slogan" id="boutique-slogan"></p>
+        <div class="entete__actions">
+          <a class="bouton bouton--whatsapp bouton--grand bouton--brillant" href="#catalogue-section">Voir le catalogue <span aria-hidden="true">→</span></a>
+          <a class="bouton bouton--clair bouton--grand" id="lien-appel" href="#"><span aria-hidden="true">📞</span> Appeler</a>
+        </div>
+        <ul class="chiffres" aria-label="En chiffres">
+          <li><strong data-compteur id="chiffre-articles">0</strong><span>articles</span></li>
+          <li><strong data-compteur id="chiffre-rayons">0</strong><span>rayons</span></li>
+          <li><strong><span data-compteur id="chiffre-economie">0</span>%</strong><span>d'économie max. en gros</span></li>
+        </ul>
       </div>
-      <div class="entete__actions">
-        <a class="bouton bouton--whatsapp entete-pulse" id="lien-whatsapp" href="#" target="_blank" rel="noopener">
-          <span aria-hidden="true">💬</span> WhatsApp
-        </a>
-        <a class="bouton bouton--clair" id="lien-appel" href="#">
-          <span aria-hidden="true">📞</span> Appeler
-        </a>
-      </div>
+      <div class="entete__vitrine" id="entete-vitrine" aria-hidden="true"></div>
     </div>
     <svg class="vague" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
       <g class="vague__arriere"><path d="M0 34 Q180 4 360 34 T720 34 T1080 34 T1440 34 T1800 34 T2160 34 T2520 34 T2880 34 V70 H0 Z"/></g>
@@ -42,32 +65,167 @@
     </svg>
   </header>
 
-  <div class="barre" id="barre">
-    <div class="conteneur">
-      <label class="recherche">
-        <span class="visuellement-cache">Rechercher un article</span>
-        <span class="recherche__icone" aria-hidden="true">🔍</span>
-        <input type="search" id="recherche" placeholder="Rechercher un article (ex. ciment, câble, frigo…)" autocomplete="off">
-      </label>
-      <nav class="categories" id="categories" aria-label="Catégories"></nav>
-    </div>
-  </div>
+  <main>
+    <!-- ===== Rayons ===== -->
+    <section class="bloc" id="rayons" aria-labelledby="titre-rayons">
+      <div class="conteneur">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Nos rayons</p>
+          <h2 class="bloc__titre" id="titre-rayons">Tout ce qu'il vous faut, au même endroit</h2>
+          <p class="bloc__intro">Choisissez un rayon pour voir ses articles et leurs prix.</p>
+        </div>
+        <div class="rayons" id="rayons-grille"></div>
+      </div>
+    </section>
 
-  <main class="conteneur">
-    <div class="info-prix">
-      <span><strong>Détail</strong> : prix à l'unité</span>
-      <span><strong>Gros</strong> : prix à l'unité à partir de la quantité indiquée</span>
-    </div>
-    <p class="resultat" id="resultat" aria-live="polite"></p>
-    <div id="catalogue"><div class="squelette" aria-label="Chargement du catalogue…"><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div></div></div>
+    <!-- ===== Meilleures affaires en gros ===== -->
+    <section class="bloc bloc--ciel" id="affaires" aria-labelledby="titre-affaires">
+      <div class="conteneur">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Bonnes affaires</p>
+          <h2 class="bloc__titre" id="titre-affaires">Les plus grosses économies en gros</h2>
+          <p class="bloc__intro">Plus vous achetez, moins vous payez à l'unité.</p>
+        </div>
+      </div>
+      <div class="defilant" id="affaires-defilant">
+        <div class="defilant__piste" id="affaires-piste"></div>
+      </div>
+    </section>
+
+    <!-- ===== Catalogue ===== -->
+    <section class="bloc" id="catalogue-section" aria-labelledby="titre-catalogue">
+      <div class="conteneur">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Catalogue</p>
+          <h2 class="bloc__titre" id="titre-catalogue">Tous nos articles et nos prix</h2>
+        </div>
+      </div>
+      <div class="barre" id="barre">
+        <div class="conteneur">
+          <label class="recherche">
+            <span class="visuellement-cache">Rechercher un article</span>
+            <span class="recherche__icone" aria-hidden="true">🔍</span>
+            <input type="search" id="recherche" placeholder="Rechercher un article (ex. ciment, câble, frigo…)" autocomplete="off">
+          </label>
+          <nav class="categories" id="categories" aria-label="Catégories"></nav>
+        </div>
+      </div>
+      <div class="conteneur">
+        <div class="info-prix">
+          <span><strong>Détail</strong> : prix à l'unité</span>
+          <span><strong>Gros</strong> : prix à l'unité à partir de la quantité indiquée</span>
+        </div>
+        <p class="resultat" id="resultat" aria-live="polite"></p>
+        <div id="catalogue"><div class="squelette" aria-label="Chargement du catalogue…"><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div><div class="carte"><div class="carte__visuel"></div><div class="carte__corps"><div class="squelette__bloc" style="width:40%"></div><div class="squelette__bloc" style="width:80%;height:18px"></div><div class="squelette__bloc" style="height:52px"></div></div></div></div></div></div>
+      </div>
+    </section>
+
+    <!-- ===== Comment commander ===== -->
+    <section class="bloc bloc--sable" id="commander" aria-labelledby="titre-commander">
+      <div class="conteneur">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Simple et rapide</p>
+          <h2 class="bloc__titre" id="titre-commander">Commander en 4 étapes</h2>
+        </div>
+        <ol class="etapes">
+          <li class="etape" data-reveler><span class="etape__icone" aria-hidden="true">🔍</span><h3>Parcourez le catalogue</h3><p>Cherchez par rayon ou par nom. Chaque article affiche son prix de détail et son prix de gros.</p></li>
+          <li class="etape" data-reveler><span class="etape__icone" aria-hidden="true">🛒</span><h3>Ajoutez vos articles</h3><p>Choisissez les quantités : le prix de gros s'applique tout seul dès la quantité minimale.</p></li>
+          <li class="etape" data-reveler><span class="etape__icone" aria-hidden="true">💬</span><h3>Envoyez sur WhatsApp</h3><p>Votre commande part en un seul message, avec le détail des articles et le total estimé.</p></li>
+          <li class="etape" data-reveler><span class="etape__icone" aria-hidden="true">✅</span><h3>Nous confirmons</h3><p>La boutique vous répond avec la disponibilité et le prix réel, puis on s'organise ensemble.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Pourquoi nous choisir ===== -->
+    <section class="bloc" id="pourquoi" aria-labelledby="titre-pourquoi">
+      <div class="conteneur">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Nos atouts</p>
+          <h2 class="bloc__titre" id="titre-pourquoi">Pourquoi acheter chez nous</h2>
+        </div>
+        <div class="atouts" id="atouts"></div>
+      </div>
+    </section>
+
+    <!-- ===== À propos ===== -->
+    <section class="bloc bloc--ciel" id="apropos" aria-labelledby="titre-apropos">
+      <div class="conteneur apropos">
+        <div class="apropos__texte" data-reveler>
+          <p class="bloc__surtitre">À propos</p>
+          <h2 class="bloc__titre" id="titre-apropos">La boutique</h2>
+          <div id="apropos-texte"></div>
+        </div>
+        <ul class="infos" id="infos" data-reveler></ul>
+      </div>
+    </section>
+
+    <!-- ===== Questions fréquentes ===== -->
+    <section class="bloc" id="faq" aria-labelledby="titre-faq">
+      <div class="conteneur conteneur--etroit">
+        <div class="bloc__entete" data-reveler>
+          <p class="bloc__surtitre">Questions fréquentes</p>
+          <h2 class="bloc__titre" id="titre-faq">Vous vous demandez peut-être…</h2>
+        </div>
+        <div class="faq" id="faq-liste"></div>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section class="bloc" id="contact" aria-labelledby="titre-contact">
+      <div class="conteneur">
+        <div class="appel-action" data-reveler>
+          <div class="appel-action__decor" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h2 id="titre-contact">Une question, un devis, une grosse commande ?</h2>
+          <p>Écrivez-nous ou appelez-nous : nous vous répondons avec la disponibilité et le meilleur prix.</p>
+          <div class="appel-action__boutons">
+            <a class="bouton bouton--blanc bouton--grand" id="contact-whatsapp" href="#" target="_blank" rel="noopener">💬 Écrire sur WhatsApp</a>
+            <a class="bouton bouton--contour bouton--grand" id="contact-appel" href="#">📞 Appeler</a>
+            <a class="bouton bouton--contour bouton--grand" id="contact-carte" href="#" target="_blank" rel="noopener">📍 Itinéraire</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="pied">
-    <div class="conteneur">
-      <p id="pied-contact"></p>
+    <div class="conteneur pied__grille">
+      <div class="pied__colonne pied__colonne--marque">
+        <p class="pied__nom" id="pied-nom"></p>
+        <p id="pied-slogan"></p>
+      </div>
+      <div class="pied__colonne">
+        <h3>Rayons</h3>
+        <ul id="pied-rayons"></ul>
+      </div>
+      <div class="pied__colonne">
+        <h3>Contact</h3>
+        <p id="pied-contact"></p>
+      </div>
+    </div>
+    <div class="conteneur pied__bas">
       <p id="pied-maj" class="pied__maj"></p>
+      <p id="pied-copyright"></p>
     </div>
   </footer>
+
+  <!-- Fiche détaillée d'un article -->
+  <dialog class="fiche" id="dialog-fiche" aria-labelledby="fiche-nom">
+    <div class="fiche__contenu">
+      <button type="button" class="fiche__fermer" id="fiche-fermer" aria-label="Fermer">✕</button>
+      <div class="fiche__visuel" id="fiche-visuel"></div>
+      <div class="fiche__infos">
+        <p class="carte__categorie" id="fiche-categorie"></p>
+        <h2 class="fiche__nom" id="fiche-nom"></h2>
+        <p class="fiche__description" id="fiche-description"></p>
+        <div class="carte__prix fiche__prix" id="fiche-prix"></div>
+        <p class="fiche__economie" id="fiche-economie"></p>
+        <div class="carte__actions fiche__actions" id="fiche-actions"></div>
+        <a class="bouton bouton--discuter" id="fiche-whatsapp" href="#" target="_blank" rel="noopener"><span class="bouton--discuter__icone" aria-hidden="true">💬</span> Discuter de cet article sur WhatsApp</a>
+        <button type="button" class="lien-partage" id="fiche-partager">🔗 Partager cet article</button>
+        <div class="fiche__similaires" id="fiche-similaires"></div>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Barre du panier (visible dès qu'un article est ajouté) -->
   <div class="barre-panier" id="barre-panier" hidden>
@@ -108,11 +266,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/config.js?v=5"></script>
-  <script src="data/catalogue.js?v=5"></script>
-  <script src="assets/js/commun.js?v=5"></script>
-  <script src="assets/js/animations.js?v=5"></script>
-  <script src="assets/js/donnees.js?v=5"></script>
-  <script src="assets/js/app.js?v=5"></script>
+  <script src="assets/js/config.js?v=6"></script>
+  <script src="data/catalogue.js?v=6"></script>
+  <script src="assets/js/commun.js?v=6"></script>
+  <script src="assets/js/animations.js?v=6"></script>
+  <script src="assets/js/donnees.js?v=6"></script>
+  <script src="assets/js/app.js?v=6"></script>
 </body>
 </html>

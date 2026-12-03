@@ -9,6 +9,21 @@ Il envoie ensuite toute sa commande, avec le total, en **un seul message WhatsAp
 La commande reste gardée sur son téléphone s'il ferme la page. Pour un article en rupture,
 le bouton « Me prévenir » envoie une demande sur WhatsApp.
 
+## Le site en un coup d'œil
+
+Menu fixe en haut de page, puis : **accueil** (nom, slogan, chiffres clés, vitrine animée), **rayons**,
+**plus grosses économies en gros** (bandeau défilant, calculé automatiquement), **catalogue** (recherche,
+filtres, cartes), **commander en 4 étapes**, **pourquoi acheter chez nous**, **à propos** (texte, adresse,
+horaires, téléphone), **questions fréquentes**, **contact** et pied de page.
+
+Chaque article a une **fiche détaillée** (bouton « En savoir plus », ou clic sur la photo ou le nom) :
+grande image, prix, économie en gros, ajout à la commande, articles du même rayon et bouton
+**« Discuter de cet article sur WhatsApp »**. Le message est déjà rédigé : « Bonjour, je suis intéressé(e)
+par cet article… Merci de me communiquer sa disponibilité et le prix réel auquel vous pouvez me le faire. »
+
+Les textes « À propos » et les horaires se remplissent dans le tableau de bord (onglet Boutique).
+Tant qu'ils sont vides, le site affiche un texte général construit à partir des rayons et de l'adresse.
+
 ## Contenu
 
 | Fichier | Rôle |
@@ -47,7 +62,7 @@ Pour passer d'un mode à l'autre, il suffit de remplir ou de vider `assets/js/co
   dans le tableau. « + Nouvel article » ouvre la fiche complète : nom, catégorie, description, unité, prix, photo.
   ✏️ pour modifier, ⧉ pour dupliquer, 🗑 pour supprimer.
 - **Onglet Catégories** : ajouter (ex. Carrelage), renommer, changer l'icône, changer l'ordre d'affichage.
-- **Onglet Boutique** : nom, numéro WhatsApp, téléphone, adresse, devise.
+- **Onglet Boutique** : nom, slogan, numéro WhatsApp, téléphone, adresse, devise, horaires, texte « À propos ».
 
 ## Tableau de bord en ligne (mode base de données)
 

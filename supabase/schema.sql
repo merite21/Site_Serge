@@ -14,8 +14,13 @@ create table if not exists public.boutique (
   telephone   text not null default '',
   adresse     text not null default '',
   devise      text not null default 'FCFA',
+  horaires    text not null default '',
+  apropos     text not null default '',
   updated_at  timestamptz not null default now()
 );
+-- Colonnes ajoutées après la première version (sans effet si elles existent déjà).
+alter table public.boutique add column if not exists horaires text not null default '';
+alter table public.boutique add column if not exists apropos  text not null default '';
 
 create table if not exists public.categories (
   id          text primary key check (id ~ '^[a-z0-9-]+$'),

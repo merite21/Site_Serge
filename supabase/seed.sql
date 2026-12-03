@@ -2,7 +2,7 @@
 -- À exécuter après schema.sql. Ré-exécutable : met à jour les lignes existantes.
 begin;
 
-update public.boutique set nom = 'Ets Serge & Fils', slogan = 'Électroménager, matériaux de construction et électricité — vente en gros et en détail', whatsapp = '2290155258645', telephone = '+229 01 55 25 86 45', adresse = 'Cotonou, Bénin', devise = 'FCFA' where id = 1;
+update public.boutique set nom = 'Ets Serge & Fils', slogan = 'Électroménager, matériaux de construction et électricité — vente en gros et en détail', whatsapp = '2290155258645', telephone = '+229 01 55 25 86 45', adresse = 'Cotonou, Bénin', devise = 'FCFA', horaires = '', apropos = '' where id = 1;
 
 insert into public.categories (id, nom, icone, ordre) values
   ('electromenager', 'Électroménager', '🧊', 0),

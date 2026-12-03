@@ -17,6 +17,8 @@ window.CATALOGUE = {
     "telephone": "+229 01 55 25 86 45",
     "adresse": "Cotonou, Bénin",
     "devise": "FCFA",
+    "horaires": "",
+    "apropos": "",
     "miseAJour": "2026-09-23"
   },
   "categories": [

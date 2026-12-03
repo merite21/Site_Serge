@@ -150,3 +150,4 @@
 @keyframes admin-monter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes admin-dialogue { from { opacity: 0; transform: translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes admin-fondu { from { opacity: 0; } to { opacity: 1; } }
+.formulaire__large { grid-column: 1 / -1; }

@@ -42,7 +42,7 @@
 
   const versBoutique = (b) => ({
     nom: b.nom, slogan: b.slogan, whatsapp: b.whatsapp, telephone: b.telephone,
-    adresse: b.adresse, devise: b.devise,
+    adresse: b.adresse, devise: b.devise, horaires: b.horaires || "", apropos: b.apropos || "",
   });
 
   const versCategorie = (c) => ({ id: c.id, nom: c.nom, icone: c.icone });

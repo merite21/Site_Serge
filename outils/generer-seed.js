@@ -19,7 +19,7 @@ const lignes = [
   "-- À exécuter après schema.sql. Ré-exécutable : met à jour les lignes existantes.",
   "begin;",
   "",
-  `update public.boutique set nom = ${txt(boutique.nom)}, slogan = ${txt(boutique.slogan)}, whatsapp = ${txt(boutique.whatsapp)}, telephone = ${txt(boutique.telephone)}, adresse = ${txt(boutique.adresse)}, devise = ${txt(boutique.devise)} where id = 1;`,
+  `update public.boutique set nom = ${txt(boutique.nom)}, slogan = ${txt(boutique.slogan)}, whatsapp = ${txt(boutique.whatsapp)}, telephone = ${txt(boutique.telephone)}, adresse = ${txt(boutique.adresse)}, devise = ${txt(boutique.devise)}, horaires = ${txt(boutique.horaires)}, apropos = ${txt(boutique.apropos)} where id = 1;`,
   "",
   "insert into public.categories (id, nom, icone, ordre) values",
   categories.map((c, i) => `  (${txt(c.id)}, ${txt(c.nom)}, ${txt(c.icone)}, ${i})`).join(",\n"),
